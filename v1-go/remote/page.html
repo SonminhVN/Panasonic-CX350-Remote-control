@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CX350 Remote</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0d0e;color:#f4f4f2;font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+main{width:min(500px,calc(100vw - 32px));background:#35383b;border-radius:8px;padding:22px 24px;box-sizing:border-box}
+h1{font-size:20px;margin:0 0 8px}p,ul{margin:0 0 14px}ul{padding-left:20px;color:#c2c5c8;font-size:15px}
+button,input{font:inherit;min-height:42px;border-radius:4px;box-sizing:border-box}
+button{border:0;padding:0 18px;background:#ff7a26;color:#1c0b00;font-weight:600;cursor:pointer}
+input{flex:1;min-width:0;padding:0 12px;border:1px solid #85898d;background:#08090a;color:inherit}
+form{display:flex;gap:8px}label{display:block;font-size:14px;color:#c2c5c8;margin-bottom:4px}
+#found button{display:block;width:100%;margin-bottom:8px}#error{color:#ffa799;margin:10px 0 0}
+:focus-visible{outline:2px solid #83d3b4;outline-offset:2px}
+</style></head><body><main>
+<h1>CX350 Remote</h1>
+<p id="say" aria-live="polite">Đang tìm CX350 RCP trong mạng...</p>
+<div id="found"></div>
+<div id="help" hidden>
+<ul><li>CX350 RCP đang mở trên TriCaster.</li>
+<li>Trong Thiết lập camera của app đó đã bật "Cho điện thoại, máy khác trong mạng điều khiển qua trình duyệt".</li>
+<li>Máy này cắm cùng mạng với TriCaster.</li>
+<li>Tường lửa Windows trên TriCaster cho phép CX350 RCP.</li></ul>
+<form><div style="flex:1"><label for="ip">Hoặc nhập địa chỉ IP của TriCaster</label><div style="display:flex;gap:8px"><input id="ip" autocomplete="off" placeholder="10.0.1.108"><button>Kết nối</button></div></div></form>
+<p id="error" role="alert"></p></div>
+</main><script>
+const $ = id => document.getElementById(id); let shown = "";
+async function connect(address) {
+  $('error').textContent = '';
+  try {
+    const r = await fetch('/connect', {method: 'POST', body: JSON.stringify({address})});
+    if (!r.ok) $('error').textContent = await r.text();
+  } catch { $('error').textContent = 'CX350 Remote đã tắt. Mở lại công cụ.'; }
+}
+document.forms[0].onsubmit = e => { e.preventDefault(); connect($('ip').value); };
+async function look() {
+  try {
+    const s = await (await fetch('/state')).json();
+    if (s.go) { $('say').textContent = 'Đang mở ' + s.go; location.replace(s.go); return; }
+    const found = s.found || [];
+    $('help').hidden = !s.rounds;
+    $('say').textContent = found.length ? 'Tìm thấy nhiều nơi đang chạy CX350 RCP. Chọn một:' : s.rounds ? 'Chưa thấy CX350 RCP. Vẫn đang tìm, sẽ tự mở khi thấy. Kiểm tra:' : 'Đang tìm CX350 RCP trong mạng...';
+    if (shown !== found.join()) { shown = found.join(); $('found').replaceChildren(...found.map(a => Object.assign(document.createElement('button'), {textContent: a, onclick: () => connect(a)}))); }
+  } catch { $('say').textContent = 'CX350 Remote đã tắt. Mở lại công cụ để tìm tiếp.'; return; }
+  setTimeout(look, 400);
+}
+look();
+</script></body></html>

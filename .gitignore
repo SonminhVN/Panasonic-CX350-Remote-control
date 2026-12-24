@@ -1,0 +1,6 @@
+target/
+build/
+dist/
+*.syso
+*.exe
+node_modules/

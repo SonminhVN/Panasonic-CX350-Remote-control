@@ -1,0 +1,24 @@
+CX350 Remote - mở bàn điều khiển CX350 RCP đang chạy trên TriCaster từ máy tính khác
+
+TRÊN TRICASTER (làm một lần)
+1. Mở CX350 RCP > Thiết lập camera.
+2. Bật "Cho điện thoại, máy khác trong mạng điều khiển qua trình duyệt", rồi bấm "Lưu và mở RCP".
+3. Nếu Windows hỏi về tường lửa, chọn cho phép (Allow), cả mạng Private và Public.
+
+TRÊN MÁY NÀY
+Bấm đúp "CX350 Remote". Công cụ tự tìm TriCaster trong mạng, mở bàn điều khiển trong trình duyệt rồi tự tắt.
+Lần sau nó thử địa chỉ cũ trước nên mở rất nhanh. Nếu TriCaster chưa bật, trang sẽ chờ và tự mở khi tìm thấy.
+Không tìm thấy thì nhập địa chỉ IP của TriCaster ngay trên trang.
+Lần đầu Windows có thể cảnh báo vì chưa có chữ ký số: bấm "More info" rồi "Run anyway".
+
+TỰ MỞ CÙNG WINDOWS
+Bấm Windows + R, nhập shell:startup, bấm Enter. Bấm chuột phải vào "CX350 Remote", chọn tạo shortcut,
+rồi chuyển shortcut đó vào thư mục vừa mở.
+Windows cố ý chờ một lúc sau khi đăng nhập mới chạy các mục này. Bấm đúp "Khoi dong nhanh.bat" một lần để bỏ
+thời gian chờ đó (chỉ cho tài khoản đang dùng, áp dụng cho mọi ứng dụng tự chạy), rồi khởi động lại máy.
+Muốn trả lại như cũ, chạy trong Command Prompt: "Khoi dong nhanh.bat" undo
+
+LƯU Ý
+- Ai trong mạng cũng mở được trang điều khiển vì trang không có mật khẩu. Chỉ dùng trong mạng tin cậy.
+- Camera do TriCaster điều khiển. Đóng trang trên máy này không ảnh hưởng gì; tắt CX350 RCP trên TriCaster thì mất.
+- Thêm camera, đổi IP chỉ làm được trên TriCaster.

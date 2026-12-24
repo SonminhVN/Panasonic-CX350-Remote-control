@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CX350 RCP</title>
+<link rel="icon" href="data:,">
+<style>
+/* Colours are taken from the camera maker's hardware ROP: black body, grey metal fields, pale keys with coloured lamps. */
+:root{
+  --desk:#0c0d0e; --body:#1b1c1e; --metal:#5f6266; --well:#08090a; --cap:#c6cacd; --ink:#f4f4f2; --soft:#c2c5c8;
+  --orange:#ff7a26; --green:#25b565; --red:#e23a2e; --blue:#2f8be0; --mint:#83d3b4; --lcd:#0b1a22; --lcd-ink:#d9f1f5; --lcd-dim:#86a9b3; --seg:#ffb14a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--desk);color:var(--ink);font:15px/1.4 "Helvetica Neue",Arial,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:18px;font-weight:600}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* text buttons, used outside the panel */
+button{min-height:40px;padding:6px 12px;border:0;border-radius:4px;background:#44474b;box-shadow:inset 0 1px 0 #6d7175,0 2px 0 #000;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(1px)}
+button[aria-pressed=true],button.go{background:var(--orange);color:#1c0b00;font-weight:600}
+button:disabled,input:disabled,select:disabled{opacity:.4;cursor:not-allowed}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 20px;background:var(--body)}
+.top h1{margin-right:auto}
+.top p{color:var(--soft);font-size:14px}
+#banner{padding:10px 20px;background:#6b1f18;color:#ffe9e5}
+#rack{display:flex;flex-wrap:wrap;gap:14px;padding:14px 20px;align-items:flex-start}
+
+/* ---- the panel ---- */
+.rcp{width:324px;background:var(--body);border-radius:5px;box-shadow:inset 0 0 0 1px #3a3c3f,0 8px 24px #000;overflow:hidden;user-select:none;-webkit-user-select:none}
+.ear{height:14px;position:relative}
+.ear::after{content:"";position:absolute;left:50%;top:4px;width:22px;height:7px;margin-left:-11px;border-radius:5px;background:var(--desk);box-shadow:inset 0 0 0 1px #4a4c50}
+.name{display:flex;align-items:center;gap:8px;padding:0 12px 6px}
+.name h2{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+.name span{border-radius:3px;padding:2px 8px;font-size:12px;font-weight:700;background:#2b2d30;color:#777b80}
+.name .rec.on,.name .onair.on{background:var(--red);color:#fff}
+.name .pvw.on{background:var(--green);color:#04200f}
+.black,.metal{padding:7px 10px}
+.metal{background:linear-gradient(#686b6f,#57595d)}
+.keys{display:grid;gap:5px 4px}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c7{grid-template-columns:repeat(7,1fr)}.c6{grid-template-columns:repeat(6,1fr)}.c5{grid-template-columns:repeat(5,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+/* A key is one cap with its name printed on it; the whole cap lights up. */
+.key{min-height:27px;padding:0 1px;border-radius:3px;font-size:11px;line-height:1.1;font-weight:700;letter-spacing:-.1px;color:#17181a;white-space:nowrap;
+  background:linear-gradient(#e6e8ea,#b4b8bc);box-shadow:0 0 0 1.5px #000,inset 0 -2px 0 #8d9195}
+.key:hover:not(:disabled){filter:brightness(1.1)}
+.key[aria-pressed=true]{--l:var(--orange);background:var(--l);color:#1c0b00;font-weight:700;box-shadow:0 0 0 1.5px #000,0 0 9px var(--l),inset 0 1.5px 0 #ffffff80}
+.key.g[aria-pressed=true]{--l:#3ccb7c;color:#04200f}
+.key.r[aria-pressed=true]{--l:#d5301f;color:#fff}
+.key:disabled{opacity:.42}
+.pm{font-size:20px;font-weight:600}
+.step{display:grid;grid-template-columns:30px 1fr 30px;gap:4px}
+.step .key{height:100%}
+.title{font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.title::before,.title::after{content:"";flex:1;height:1px;background:#ffffff80}
+.lcd{position:relative;height:152px;background:var(--lcd);color:var(--lcd-ink);border-radius:3px;box-shadow:0 0 0 5px #000,0 0 0 6px #45484c;margin:6px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.lcd header{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;font-size:12px;background:#15313d}
+.lcd header span{color:var(--lcd-dim)}
+.over{display:grid;grid-template-columns:1fr 1fr;padding:3px 8px;align-content:center;gap:0 14px}
+.over div{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--lcd-dim)}
+.over b{font-size:17px;color:var(--lcd-ink);font-variant-numeric:tabular-nums;font-weight:600}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #24485a;grid-row:3}
+.quad.tall{grid-row:2/4}
+.quad div{padding:4px 3px;text-align:center;font-size:11px;line-height:1.15;color:var(--lcd-dim);border-left:1px solid #24485a;display:grid;align-content:space-between;justify-items:center;gap:3px;min-width:0;overflow-wrap:anywhere}
+.quad div:first-child{border-left:0}
+.quad b{color:var(--lcd-ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.quad.tall b{font-size:16px}
+.quad i{width:88%;height:4px;background:#24485a;position:relative;overflow:hidden}
+.quad i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--orange)}
+.view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.msg{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;background:#7c2119f2;color:#fff;font-size:12px;line-height:1.3}
+.four{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;padding:2px 6px 0}
+.knob{position:relative;width:46px;height:46px;border-radius:50%;cursor:ns-resize;touch-action:none;
+  background:repeating-conic-gradient(#0a0a0b 0 6deg,#37393d 6deg 12deg);box-shadow:0 3px 6px #000b;flex:none}
+.knob::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#5a5d62,#1d1e20 70%);box-shadow:0 0 0 2px var(--c,#26282b)}
+.knob::after{content:"";position:absolute;left:50%;top:3px;width:3px;height:17px;margin-left:-1.5px;background:#fff;border-radius:2px;transform-origin:50% 20px;transform:rotate(var(--a,0deg))}
+.knob[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.knob.kr{--c:var(--red)}.knob.kg{--c:var(--green)}.knob.kb{--c:var(--blue)}
+.pots{display:grid;grid-template-columns:34px repeat(3,1fr) 1px 1fr;gap:5px 4px;justify-items:center;align-items:center}
+.pots>span,.lab>span{font-size:10.5px;font-weight:700}
+.pots hr{grid-row:1/3;grid-column:5;border:0;margin:0;width:1px;height:100%;background:#ffffff60}
+.pots>.key{width:34px}
+.pot{display:grid;justify-items:center;gap:4px}
+.pot output{display:flex;justify-content:space-between;gap:4px;min-width:56px;padding:1px 5px;font-size:12px;font-variant-numeric:tabular-nums;background:var(--well);color:var(--seg);border-radius:2px}
+.pot output::before{content:attr(data-l);color:var(--soft);font-size:10.5px;font-weight:700}
+/* Read-outs carry their own name in the corner. */
+.seg{position:relative;background:var(--well);color:var(--seg);border-radius:3px;box-shadow:inset 0 0 0 1px #3b3d40;height:42px;padding-top:11px;display:grid;place-items:center;font-size:17px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg::before{content:attr(data-l);position:absolute;top:4px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:700;color:var(--soft)}
+.count .seg{padding:0}
+.pair{display:grid;grid-template-columns:78px 1fr;gap:8px}
+.pair.solo{grid-template-columns:1fr}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two.solo{grid-template-columns:1fr}
+.lab{display:grid;grid-template-columns:38px 1fr;gap:4px;align-items:center}
+.gap{margin-top:7px}
+.bottom{display:grid;grid-template-columns:1fr 116px;gap:10px;padding:8px 10px}
+.bl{display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.act{width:100%}
+.pedal{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.pedal .tall{height:44px}
+/* The iris stick: a bolted plate with a round head that travels between open and closed. */
+.plate{position:relative;border-radius:5px;background:linear-gradient(100deg,#2c2e31,#17181a);box-shadow:inset 0 0 0 1px #54575b;min-height:214px}
+.plate>i{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(#8c9094,#3b3d40)}
+.plate>i:nth-of-type(1){left:6px;top:6px}.plate>i:nth-of-type(2){right:6px;top:6px}.plate>i:nth-of-type(3){left:6px;bottom:6px}.plate>i:nth-of-type(4){right:6px;bottom:6px}
+.plate span{position:absolute;left:0;right:0;text-align:center;font-size:11px;font-weight:700}
+.plate span:first-of-type{top:4px}.plate span:last-of-type{bottom:4px}
+.stick{appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:rtl;position:absolute;left:14px;top:20px;width:88px;height:calc(100% - 40px);margin:0;cursor:grab;touch-action:none;
+  background:linear-gradient(90deg,transparent 36px,#000 36px 52px,transparent 52px)}
+.stick::-webkit-slider-thumb{-webkit-appearance:none;width:66px;height:66px;border:0;border-radius:50%;box-shadow:0 8px 14px #000c;
+  background:radial-gradient(circle,#0c0c0d 0 13%,#a5a9ad 14% 19%,#3e4145 20% 38%,#d5d8da 39% 42%,#1f2023 43% 62%,#0b0b0c 63%)}
+.stick::-moz-range-thumb{width:66px;height:66px;border:0;border-radius:50%;box-shadow:0 8px 14px #000c;
+  background:radial-gradient(circle,#0c0c0d 0 13%,#a5a9ad 14% 19%,#3e4145 20% 38%,#d5d8da 39% 42%,#1f2023 43% 62%,#0b0b0c 63%)}
+
+/* ---- the drawer ---- */
+.fold{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 20px);min-height:26px;margin:0 10px 7px;padding:0 9px;background:#2b2d30;color:var(--ink);font-size:11px;font-weight:700;border-radius:3px}
+.fold i{border:6px solid transparent;border-top:7px solid var(--seg);border-bottom:0}
+.fold[aria-expanded=true] i{transform:rotate(180deg)}
+.drawer{padding:9px 10px}.drawer .keys{margin-top:7px}.drawer .key{min-height:30px}
+.axis{display:grid;grid-template-columns:42px 32px 1fr 32px;gap:6px;align-items:center;margin-bottom:6px}
+.axis span{font-size:10.5px;font-weight:700}.axis b{display:block;font-size:14px;color:var(--seg);font-variant-numeric:tabular-nums}
+.axis input{width:100%;min-width:0;height:32px}.axis .key{touch-action:none}
+.hint{margin:8px 0 0;font-size:12px;font-weight:600}
+#copy{padding:18px 20px;width:min(640px,calc(100vw - 24px))}#copy h2{margin:0 0 6px}#copy .note{margin:12px 0 6px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px}
+#copy-say{min-height:46px;margin:14px 0}
+/* ---- scopes ---- */
+#stage{display:flex;align-items:flex-start}
+#stage>#rack{flex:1;min-width:0}
+#stage.scoping>#rack{flex:0 0 auto;max-width:calc(100% - 400px);flex-wrap:nowrap;overflow-x:auto;padding-right:0}
+#scopes{flex:1 1 0;min-width:380px;position:sticky;top:0;padding:14px 20px;display:grid;gap:10px;align-content:start}
+#scopes .bar{display:flex;flex-wrap:wrap;gap:6px}
+#scopes .bar button{min-height:32px;padding:2px 10px;font-size:13px}
+#scopes .bar i{width:10px}
+.cols2{display:grid;grid-template-columns:1fr;gap:14px}
+.cols2.two{grid-template-columns:1fr 1fr}
+.sc{display:grid;gap:8px;align-content:start;min-width:0}
+.sc select{min-height:36px!important;padding:4px 8px!important}
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))}
+.cols2:not(.two) .tiles{grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr))}
+.tile{position:relative;background:#000;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #33363a}
+.tile canvas{display:block;width:100%;aspect-ratio:16/9}
+.tile span{position:absolute;right:6px;top:4px;font-size:11px;color:#aeb3b8;text-shadow:0 0 3px #000}
+.sc .say{font-size:13px;color:var(--soft);min-height:18px}
+.sc .say.bad{color:#ffb1a8}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:12px;color:var(--soft);text-align:center}
+.nums b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+#delta{background:var(--body);border-radius:4px;padding:8px 12px;font-size:14px}
+#delta b{font-variant-numeric:tabular-nums}
+#scopes a{color:var(--mint)}
+@media(max-width:1000px){#stage{flex-direction:column}#stage>#rack,#stage.scoping>#rack{flex:none;width:100%}#scopes{width:100%;min-width:0;position:static}}
+dialog{border:0;border-radius:6px;background:#35383b;color:var(--ink);padding:0;max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:#000b}
+#full{width:min(960px,calc(100vw - 24px));height:min(760px,calc(100dvh - 24px))}
+#full[open]{display:grid;grid-template:auto 1fr/210px 1fr}
+#full header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:var(--body)}
+#full nav{overflow:auto;padding:12px;display:grid;gap:6px;align-content:start;background:#2a2c2f}
+#full nav button{text-align:left}
+#full section{overflow:auto;padding:14px 20px 24px}
+.row{display:grid;grid-template-columns:180px 1fr;gap:4px 16px;align-items:center;padding:8px 0;min-height:56px;border-bottom:1px solid #505357}
+.row .c{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.row .slide{display:grid;grid-template-columns:40px 1fr 40px 70px auto;gap:8px;width:100%;align-items:center}
+.row .slide input{width:100%;height:40px}
+.row .slide button{padding:0 8px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+input{accent-color:var(--orange)}
+.note{color:var(--soft);font-size:14px}
+.row .note{grid-column:2}
+section>.note{margin:4px 0 8px}
+#setup form{width:min(820px,calc(100vw - 24px));padding:22px;display:grid;gap:16px}
+#setup label{display:grid;gap:4px;font-size:14px}
+input:not([type=checkbox]):not([type=range]),select{width:100%;min-height:40px;padding:6px 10px;border:1px solid #85898d;border-radius:4px;background:var(--well)}
+label.check{display:flex!important;gap:10px;align-items:center;min-height:40px}
+.check input{width:20px;height:20px;flex:none}
+.count{display:flex;align-items:center;gap:8px}
+.count .seg{min-width:56px}
+.count span{margin-right:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cam{background:#26282b;border-radius:5px;padding:12px;display:grid;gap:10px}
+.cam .main{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;align-items:end}
+.cam .more{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;gap:12px}
+#cams{display:grid;gap:10px}
+.more3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:28px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .far{margin-left:auto}
+.error{color:#ffb1a8}
+#gone{padding:15vh 20px;text-align:center}
+@media(max-width:700px){
+  #full[open]{grid-template:auto auto 1fr/1fr}
+  #full nav{display:flex;padding:8px 12px}#full nav button{white-space:nowrap}
+  .row{grid-template-columns:1fr}.row .note{grid-column:1}
+  .cam .main,.cam .more,.cols{grid-template-columns:1fr 1fr}
+  #rack{padding:12px;justify-content:center}.top{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>CX350 RCP</h1>
+  <p id="lan" hidden></p>
+  <button id="scope-open" aria-pressed="false">Scope</button>
+  <button id="big" aria-pressed="false">Phóng to</button>
+  <button id="end-demo" hidden>Thoát chạy thử</button>
+  <button id="open-setup" data-local>Thiết lập camera</button>
+  <button id="quit" data-local>Tắt ứng dụng</button>
+</div>
+<p id="banner" role="alert" hidden></p>
+<div id="stage"><main id="rack"></main>
+<aside id="scopes" aria-label="Scope" hidden>
+  <div class="bar"><button data-n="1">Một nguồn</button><button data-n="2">So hai nguồn</button><i></i>
+    <button data-tile="pic">Hình</button><button data-tile="wave">Waveform</button><button data-tile="parade">RGB parade</button><button data-tile="vec">Vectorscope</button><button data-tile="hist">Histogram</button><i></i>
+    <button id="freeze" aria-pressed="false">Giữ hình</button><button id="rescan">Tìm lại nguồn</button></div>
+  <p id="delta" hidden></p>
+  <div class="cols2"></div>
+  <p class="note" id="ndi-note"></p>
+</aside></div>
+
+<template id="rcp">
+  <article class="rcp">
+    <div class="ear"></div>
+    <div class="name"><h2></h2><span class="rec">REC</span><span class="onair">ON AIR</span><span class="pvw">PVW</span></div>
+    <div class="metal"><div class="keys c5">
+      <button class="key " data-flip="bars" title="Color bars">BARS</button><button class="key r" data-flip="tally_r" data-free title="Tally đỏ">TALLY R</button><button class="key g" data-flip="tally_g" data-free title="Tally xanh">TALLY G</button><button class="key g" data-flip="af" title="Auto focus">AF</button><button class="key " data-full title="Mở tất cả thông số">SET UP</button><button class="key " data-do="awb" data-v="0" data-lock="paint" title="Chạy cân bằng trắng (AWB)">WHITE</button><button class="key " data-abb data-lock="paint" title="Chạy cân bằng đen (ABB)">BLACK</button><button class="key g" data-page="lens" title="Ống kính và phơi sáng">LENS</button><button class="key g" data-page="chroma" title="Chroma và matrix">MATRIX</button><button class="key g" data-page="cc" title="Color correction">COLOR</button><button class="key g" data-page="detail" title="Detail và da">DETAIL</button><button class="key g" data-page="gamma" title="Gamma">GAMMA</button><button class="key g" data-page="knee" title="Knee và white clip">KNEE</button><button class="key g" data-page="wb" title="White balance và pedestal">W.BAL</button><button class="key g" data-view title="Xem hình trên màn hình này">PREVIEW</button>
+    </div></div>
+    <div class="black">
+      <div class="lcd"><header><b class="lt"></b><span class="ls"></span></header>
+        <div class="over"><div>IRIS<b data-o="iris"></b></div><div>GAIN<b data-o="gain"></b></div><div class="shutter-row">SHUTTER<b data-o="shutter"></b></div><div>WB<b data-o="wb"></b></div><div class="nd-row">ND<b data-o="nd"></b></div><div>TEMP<b data-o="kelvin"></b></div></div>
+        <div class="quad"></div>
+        <img class="view" alt="Hình từ camera" hidden><p class="msg" role="status" hidden></p></div>
+      <div class="four"></div>
+      <div class="keys c3 gap"><button class="key " data-page="" title="Về màn hình chính">EXIT</button><button class="key " data-turn="-1" title="Trang trước">PAGE −</button><button class="key " data-turn="1" title="Trang sau">PAGE +</button></div>
+    </div>
+    <div class="metal lab scene"><span>SCENE</span><div class="keys c6"><button class="key " data-set="scene" data-v="0" data-lock="paint" title="Scene file 1">1</button><button class="key " data-set="scene" data-v="1" data-lock="paint" title="Scene file 2">2</button><button class="key " data-set="scene" data-v="2" data-lock="paint" title="Scene file 3">3</button><button class="key " data-set="scene" data-v="3" data-lock="paint" title="Scene file 4">4</button><button class="key " data-set="scene" data-v="4" data-lock="paint" title="Scene file 5">5</button><button class="key " data-set="scene" data-v="5" data-lock="paint" title="Scene file 6">6</button></div></div>
+    <div class="metal"><div class="pots">
+      <span>GAIN</span><div class="pot" data-pot="r_gain" data-c="kr" data-l="R" title="R gain"></div><button class="key " data-zero data-lock="paint" aria-label="Đưa R gain và B gain về 0" title="Đưa R gain và B gain về 0">0</button><div class="pot" data-pot="b_gain" data-c="kb" data-l="B"></div><hr><div class="pot" data-pot="m_detail" data-l="DTL"></div>
+      <span>BLACK</span><div class="pot" data-pot="r_ped" data-c="kr" data-l="R"></div><div class="pot" data-pot="g_ped" data-c="kg" data-l="G"></div><div class="pot" data-pot="b_ped" data-c="kb" data-l="B"></div><div class="pot" data-pot="chroma" data-l="CHR"></div>
+    </div></div>
+    <div class="black"><div class="pair"><output class="seg nd nd-box" data-l="ND" title="Bộ lọc ND đang dùng. Đổi ND bằng công tắc trên thân máy."></output><div class="step"><button class="key pm" data-do="gain_step" data-v="-1"  aria-label="Giảm gain 1 dB">−</button><output class="seg gain" data-l="M.GAIN"></output><button class="key pm" data-do="gain_step" data-v="1"  aria-label="Tăng gain 1 dB">+</button></div></div>
+      <div class="keys c6 gap"><button class="key " data-gain="-3" title="Gain -3 dB">−3 dB</button><button class="key " data-gain="0" title="Gain 0 dB">0 dB</button><button class="key " data-gain="6" title="Gain 6 dB">6 dB</button><button class="key " data-gain="12" title="Gain 12 dB">12 dB</button><button class="key " data-gain="18" title="Gain 18 dB">18 dB</button><button class="key g" data-flip="agc" title="Gain tự động">AGC</button></div>
+    </div>
+    <div class="metal"><div class="two"><div class="step shutter-box"><button class="key pm" data-do="shutter_step" data-v="-1" data-p2 aria-label="Shutter giảm một nấc">−</button><output class="seg shutter shutter-box" data-l="SHUTTER"></output><button class="key pm" data-do="shutter_step" data-v="1" data-p2 aria-label="Shutter tăng một nấc">+</button></div><div class="step"><button class="key pm" data-do="kelvin_step" data-v="-1" data-var data-lock="paint" aria-label="Giảm nhiệt màu">−</button><output class="seg kelvin" data-l="W.BAL"></output><button class="key pm" data-do="kelvin_step" data-v="1" data-var data-lock="paint" aria-label="Tăng nhiệt màu">+</button></div></div>
+      <div class="lab gap shutter-box"><span>SHUT</span><div class="keys c5"><button class="key " data-mode="OFF" data-p2 title="Shutter: OFF">OFF</button><button class="key " data-mode="FIX" data-p2 title="Shutter: FIX">FIX</button><button class="key " data-mode="SyncScan" data-p2 title="Shutter: SYNC">SYNC</button><button class="key " data-mode="SLOW" data-p2 title="Shutter: SLOW">SLOW</button><button class="key " data-mode="AUTO" data-p2 title="Shutter: AUTO">AUTO</button></div></div>
+      <div class="lab gap"><span>W.BAL</span><div class="keys c6"><button class="key " data-set="wb" data-v="0" data-lock="paint" title="White balance: ATW">ATW</button><button class="key " data-set="wb" data-v="1" data-lock="paint" title="White balance: A">A</button><button class="key " data-set="wb" data-v="2" data-lock="paint" title="White balance: B">B</button><button class="key " data-set="wb" data-v="3" data-lock="paint" title="White balance: VAR">VAR</button><button class="key " data-set="wb" data-v="4" data-lock="paint" title="White balance: 3200K">3.2K</button><button class="key " data-set="wb" data-v="5" data-lock="paint" title="White balance: 5600K">5.6K</button></div></div></div>
+    <div class="bottom"><div class="bl">
+        <div class="step"><button class="key pm" data-iris="-10" data-lock="iris" aria-label="Đóng iris thêm 1%">−</button><output class="seg iris-read" data-l="IRIS"></output><button class="key pm" data-iris="10" data-lock="iris" aria-label="Mở iris thêm 1%">+</button></div>
+        <div class="pedal"><div class="pot" data-pot="m_ped" data-lk="mped" data-l="M.PED"></div><button class="key g tall" data-flip="iris_auto" data-lock="iris" title="Iris tự động">AUTO<br>IRIS</button></div>
+        <div><div class="title">LOCK</div><div class="keys c3"><button class="key r" data-lk-key="iris" title="Khóa iris">IRIS</button><button class="key r" data-lk-key="mped" title="Khóa master pedestal">M.PED</button><button class="key r" data-lk-key="paint" title="Khóa màu, scene file và màn hình LCD">PAINT</button></div></div>
+        <button class="key g act" data-active title="Bật hoặc tắt toàn bộ bàn điều khiển này">PANEL ACTIVE</button>
+      </div>
+      <div class="plate"><i></i><i></i><i></i><i></i><span>OPEN</span><input class="stick" type="range" min="0" max="1023" aria-label="Độ mở iris"><span>CLOSE</span></div>
+    </div>
+    <button class="fold" data-dr="fold" aria-expanded="false"><i></i>ZOOM · FOCUS · PRESET · COPY<i></i></button>
+    <div class="metal drawer" hidden>
+      <div class="axis"><span>ZOOM<b class="zr"></b></span><button class="key" data-dr="hold" data-axis="zoom" data-way="-1" aria-label="Zoom rộng ra, giữ để chạy">W</button><input class="zs" type="range" min="1365" max="4095" aria-label="Vị trí zoom"><button class="key" data-dr="hold" data-axis="zoom" data-way="1" aria-label="Zoom vào, giữ để chạy">T</button></div>
+      <div class="axis"><span>FOCUS<b class="fr"></b></span><button class="key" data-dr="hold" data-axis="focus" data-way="-1" aria-label="Nét gần, giữ để chạy">N</button><input class="fs" type="range" min="1365" max="3987" aria-label="Vị trí nét"><button class="key" data-dr="hold" data-axis="focus" data-way="1" aria-label="Nét xa, giữ để chạy">F</button></div>
+      <div class="keys c5"><button class="key g" data-dr="af">AF</button><button class="key" data-dr="push">ONE AF</button><button class="key" data-dr="speed" data-n="1">SLOW</button><button class="key" data-dr="speed" data-n="2">MED</button><button class="key" data-dr="speed" data-n="3">FAST</button></div>
+      <p class="hint" aria-live="polite"></p>
+      <div class="keys c5 nums10"></div>
+      <div class="keys c4"><button class="key r" data-dr="store">STORE</button><button class="key r" data-dr="clear">CLEAR</button><button class="key" data-dr="stop">STOP</button><button class="key" data-dr="copy">COPY</button></div>
+    </div>
+    <div class="ear"></div>
+  </article>
+</template>
+
+<dialog id="copy" aria-labelledby="copy-title">
+  <h2 id="copy-title"></h2>
+  <p class="note">Dán vào</p><div class="pick" id="copy-to"></div>
+  <p class="note">Nhóm thông số</p><div class="pick" id="copy-groups"></div>
+  <p id="copy-say" aria-live="polite"></p>
+  <div class="acts"><button class="go" id="copy-go">Sao chép</button><button id="copy-stop">Dừng</button><button class="far" id="copy-close">Đóng</button></div>
+</dialog>
+
+<dialog id="full" aria-labelledby="full-title">
+  <header><h2 id="full-title"></h2><button id="full-close">Đóng</button></header>
+  <nav></nav><section></section>
+</dialog>
+
+<dialog id="setup" aria-labelledby="setup-title">
+  <form novalidate>
+    <h2 id="setup-title">Thiết lập camera</h2>
+    <p class="note">Trên mỗi camera: đặt IP REMOTE là ENABLE(HOLD), tạo USER ACCOUNT và gạt công tắc Auto/Manual sang Auto.</p>
+    <div class="count"><span>Số camera</span><button type="button" id="less" aria-label="Bớt một camera">−</button><output class="seg" id="count"></output><button type="button" id="more" aria-label="Thêm một camera">+</button><button type="button" id="seek">Tự dò camera</button></div>
+    <div id="sought" aria-live="polite"></div>
+    <div class="cols"><label>Tên đăng nhập chung<input name="username" autocomplete="off"></label><label>Mật khẩu chung<input name="password" type="password" autocomplete="new-password"></label></div>
+    <div id="cams"></div>
+    <p class="note">Camera đang phát NDI|HX vẫn chỉnh được iris, gain, white balance và phần màu, nhưng không chỉnh được shutter, không ghi hình và không stream RTMP/SRT.</p>
+    <details id="tri"><summary>TriCaster (để lấy hình đo scope)</summary>
+      <div class="more3"><label>Địa chỉ IP TriCaster<input name="tri_host" autocomplete="off" placeholder="Bỏ trống nếu không dùng"></label><label>Tên đăng nhập<input name="tri_user" autocomplete="off" placeholder="admin"></label><label>Mật khẩu LivePanel<input name="tri_pass" type="password" autocomplete="new-password"></label></div></details>
+    <label class="check"><input type="checkbox" name="lan">Cho điện thoại, máy tính bảng trong mạng mở trang này (không có mật khẩu, chỉ bật trong mạng tin cậy)</label>
+    <p class="error" role="alert" hidden></p>
+    <div class="acts"><button class="go">Lưu và mở RCP</button><button type="button" id="cancel">Hủy</button><button type="button" class="far" id="demo">Chạy thử không cần camera</button></div>
+  </form>
+</dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let spec, byId = {}, cams = [], panels = [], isLocal = true, full = null, pollId = 0, firstLook = true;
+
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, body === undefined ? {} :
+      {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  } catch { throw new Error('Mất kết nối tới ứng dụng. Mở lại CX350 RCP.'); }
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+
+/* Every control goes through here. A failure is shown on the panel of the camera it belongs to. */
+async function send(cam, id, v = 0, mode = '') {
+  pollId++;                        // ignore a poll that was already on its way
+  try {
+    const c = await api(`/api/cam/${cam}/set`, {id, v, mode});
+    for (const k in c.v) if (held[cam + '/' + k]) c.v[k] = cams[cam].v[k];
+    cams[cam] = c; return true;
+  }
+  catch (e) { complain(cam, e.message); return false; }
+  finally { pollId++; render(); }
+}
+function complain(cam, text) {
+  const p = panels[cam];
+  if (!p) return;
+  p.trouble = text;
+  clearTimeout(p.timer);
+  p.timer = setTimeout(() => { p.trouble = null; render(); }, 7000);
+}
+
+/* Sliders and knobs send only the newest position, one request at a time. The camera stores settings
+   in memory with limited write cycles, so an unchanged value is never repeated. */
+const held = {};
+function feeder(cam, id, show) {
+  const key = cam + '/' + id;
+  let next = null, sent = null, sending = false, release;
+  async function pump() {
+    if (sending) return;
+    sending = true;
+    while (next !== null) {
+      const v = next; next = null;
+      if (v !== sent) { sent = v; await send(cam, id, v); await new Promise(r => setTimeout(r, 100)); }
+    }
+    sending = false;
+    clearTimeout(release);
+    release = setTimeout(() => { delete held[key]; sent = null; render(); }, 400);
+  }
+  return v => { held[key] = true; clearTimeout(release); next = v; show(v); pump(); };
+}
+function slider(el, cam, id, show) { const push = feeder(cam, id, show); el.addEventListener('input', () => push(+el.value)); }
+
+const press = (el, on) => el.setAttribute('aria-pressed', !!on);
+function format(p, raw) {
+  if (raw == null) return '–';
+  if (p.off && raw === 0) return 'Tắt';
+  const n = p.base + (raw - p.zero) * p.scale;
+  const sign = n > 0 && p.min < p.zero ? '+' : '';
+  return sign + n.toFixed(p.dec).replace('-', '−') + p.unit;
+}
+const known = (id, v) => { const p = byId[id]; return v != null && (v >= p.min && v <= p.max || p.off && v === 0); };
+
+/* ---- RCP panels ---- */
+const HOME = ['gamma', 'black_gamma', 'knee_point', 'clip_level'];
+const MENUS = {lens: ['LENS / EXPOSURE', ['lens', 'exposure']], chroma: ['MATRIX', ['chroma']], cc: ['COLOR CORRECTION', ['cc']], detail: ['DETAIL', ['detail']],
+  gamma: ['GAMMA', ['gamma']], knee: ['KNEE / CLIP', ['knee']], wb: ['WHITE BALANCE', ['wb', 'level']]};
+const WB = ['ATW', 'A', 'B', 'VAR', '3200K', '5600K'], ND = ['CLEAR', '1/4', '1/16', '1/64'];
+const lacks = (cam, id) => cams[cam].no.includes(id) || cams[cam].ndi && ['rec', 'record', 'rtmp', 'srt'].includes(id);
+const menuIds = (m, cam) => spec.params.filter(p => MENUS[m][1].includes(p.group) && !p.read && !['wb', 'iris', 'iris_auto'].includes(p.id) && !lacks(cam, p.id)).map(p => p.id);
+const shown = (p, cam) => p.menu ? menuIds(p.menu, cam).slice(p.page * 4, p.page * 4 + 4) : HOME.filter(id => !lacks(cam, id));
+
+/* A knob turns by dragging up or down, with the arrow keys, or with the wheel once it has been clicked.
+   get() names the setting it drives, so the four knobs under the screen can change function. */
+function knob(cam, get, label, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'knob ' + cls; el.tabIndex = 0; el.setAttribute('role', 'slider');
+  const feeds = {};
+  let from = null, last = null;
+  const cur = () => { const p = byId[get()], v = cams[cam].v[p.id]; return p.off && v === 0 ? p.zero : v; };
+  const put = v => {
+    const p = byId[get()];
+    v = Math.max(p.min, Math.min(p.max, p.min + Math.round((v - p.min) / p.step) * p.step));
+    if (v === last) return;
+    last = v;
+    (feeds[p.id] ??= feeder(cam, p.id, x => { cams[cam].v[p.id] = x; el.turn(); }))(v);
+  };
+  const off = () => el.getAttribute('aria-disabled') === 'true';
+  el.onpointerdown = e => { if (off()) return; el.setPointerCapture(e.pointerId); last = cur(); from = {y: e.clientY, x: e.clientX, v: cur(), id: get()}; };
+  el.onpointermove = e => {
+    if (!from || off() || from.id !== get()) return;
+    const p = byId[from.id], steps = (p.max - p.min) / p.step, px = Math.max(1, Math.min(22, 220 / steps)) * (e.shiftKey ? 4 : 1);
+    put(from.v + ((from.y - e.clientY) + (e.clientX - from.x)) / px * p.step);
+  };
+  el.onpointerup = el.onpointercancel = () => from = null;
+  el.ondblclick = () => { const p = byId[get()]; if (!off() && p.min < p.zero) { last = null; put(p.zero); } };
+  el.onkeydown = e => {
+    const d = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10}[e.key];
+    if (d && !off()) { e.preventDefault(); last = cur(); put(cur() + d * byId[get()].step); }
+  };
+  el.addEventListener('wheel', e => { if (document.activeElement !== el || off()) return; e.preventDefault(); last = cur(); put(cur() - Math.sign(e.deltaY) * byId[get()].step); }, {passive: false});
+  el.turn = () => {
+    const id = get();
+    if (!id) { el.changed?.(); return; }
+    const p = byId[id], v = cur(), ok = known(id, v);
+    el.style.setProperty('--a', (ok ? -135 + 270 * (v - p.min) / (p.max - p.min) : 0) + 'deg');
+    el.setAttribute('aria-label', label || p.label);
+    el.setAttribute('aria-valuemin', p.min); el.setAttribute('aria-valuemax', p.max); el.setAttribute('aria-valuenow', ok ? v : p.min);
+    el.setAttribute('aria-valuetext', text(p, cams[cam].v[id]));
+    el.title = p.label + (p.min < p.zero ? '. Kéo lên xuống để chỉnh, bấm đúp để về 0' : '. Kéo lên xuống để chỉnh');
+    el.changed?.();
+  };
+  return el;
+}
+function text(p, v) {
+  if (!known(p.id, v)) return '–';
+  return p.kind === 'toggle' ? (v ? 'Bật' : 'Tắt') : p.kind === 'enum' ? p.opts.find(o => o.v === v)?.label ?? '–' : format(p, v);
+}
+
+function build(n) {
+  panels.forEach(p => clearInterval(p.viewing));
+  $('#rack').replaceChildren();
+  panels = Array.from({length: n}, (_, cam) => {
+    const el = $('#rcp').content.firstElementChild.cloneNode(true);
+    const p = {el, open: false, arm: '', menu: '', page: 0, lock: {iris: false, mped: false, paint: false}, active: true, pots: []};
+    $$('.pot', el).forEach(box => {
+      const id = box.dataset.pot, k = knob(cam, () => id, '', box.dataset.c), out = document.createElement('output'); out.dataset.l = box.dataset.l;
+      k.changed = () => out.textContent = cams[cam].online ? text(byId[id], cams[cam].v[id]) : '–';
+      box.prepend(k); box.append(out);
+      p.pots.push({k, id: () => id, lock: box.dataset.lk || 'paint'});
+    });
+    for (let i = 0; i < 4; i++) {
+      const k = knob(cam, () => shown(p, cam)[i]);
+      k.changed = () => cell(p, cam, i);
+      $('.four', el).append(k); $('.quad', el).append(document.createElement('div'));
+      p.pots.push({k, id: () => shown(p, cam)[i], lock: 'paint'});
+    }
+    const push = feeder(cam, 'iris', v => { cams[cam].v.iris = stick.value = v; irisRead(cam, v); }), stick = $('.stick', el);
+    stick.addEventListener('input', () => push(+stick.value));
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset, v = cams[cam].v;
+      if (d.dr) drawerKey(p, cam, d);
+      else if (d.do) send(cam, d.do, +d.v);
+      else if (d.set) send(cam, d.set, +d.v);
+      else if (d.mode) send(cam, 'shutter_mode', 0, d.mode);
+      else if (d.gain) send(cam, 'gain', +d.gain);
+      else if (d.flip) send(cam, d.flip, v[d.flip] ? 0 : 1);
+      else if (d.iris) push(Math.max(0, Math.min(1023, v.iris + +d.iris)));
+      else if ('zero' in d) send(cam, 'r_gain', byId.r_gain.zero).then(() => send(cam, 'b_gain', byId.b_gain.zero));
+      else if ('abb' in d) abb(cam);
+      else if ('full' in d) openFull(cam);
+      else if ('view' in d) view(cam);
+      else if ('active' in d) { p.active = !p.active; render(); }
+      else if (d.lkKey) { p.lock[d.lkKey] = !p.lock[d.lkKey]; render(); }
+      else if ('page' in d) { p.menu = d.page; p.page = 0; if (p.viewing) view(cam); render(); }
+      else if (d.turn) { const last = Math.ceil(menuIds(p.menu, cam).length / 4) - 1; p.page = Math.max(0, Math.min(last, p.page + +d.turn)); render(); }
+    });
+    drawerBuild(p, cam);
+    $('#rack').append(el);
+    return p;
+  });
+}
+/* Panels are always tall strips, like the hardware. On a computer they are scaled so that a whole strip fits the window. */
+let big = false;
+function fit() {
+  const rack = $('#rack');
+  rack.style.zoom = 1;
+  if (!panels.length) return;
+  const el = panels[0].el;
+  if (innerWidth <= 700) { rack.style.zoom = Math.min(1.25, (innerWidth - 24) / el.offsetWidth); return; }
+  const z = (innerHeight - rack.getBoundingClientRect().top - scrollY - 34) / Math.max(...panels.map(p => p.el.offsetHeight));
+  rack.style.zoom = big ? Math.max(1.15, z) : Math.max(.75, Math.min(1.35, z));
+}
+addEventListener('resize', fit);
+$('#big').onclick = () => { big = !big; press($('#big'), big); fit(); };
+
+function abb(cam) {
+  if (confirm(`Chạy ABB trên ${cams[cam].name}? Iris sẽ đóng trong lúc chạy nên hình tối đi. Không bấm khi đang lên hình.`)) send(cam, 'abb');
+}
+function view(cam) {
+  const p = panels[cam], img = $('.view', p.el), on = !p.viewing;
+  img.hidden = !on; press($('[data-view]', p.el), on);
+  if (!on) { clearInterval(p.viewing); p.viewing = null; img.onload = img.onerror = null; img.removeAttribute('src'); return; }
+  let waiting = false;
+  const next = () => {
+    if (waiting || document.hidden || !cams[cam]?.online) return;
+    waiting = true; img.src = `/api/cam/${cam}/preview?${Date.now()}`;
+  };
+  img.onload = () => waiting = false;
+  img.onerror = () => { if (p.viewing) { view(cam); complain(cam, 'Camera không gửi hình xem trước. Chức năng này cần firmware 7.00 trở lên.'); render(); } };
+  p.viewing = setInterval(next, 1000); next();
+}
+const percent = v => v == null ? '–' : Math.round(v / 10.23) + '%';
+function irisRead(cam, v) {
+  const el = panels[cam].el;
+  $('.iris-read', el).textContent = $('[data-o=iris]', el).textContent = fNumber(cam, v);
+}
+/* The real F-number: the camera's own word when it gives one, else worked out from the iris position. */
+function fNumber(cam, v) {
+  const c = cams[cam], a = c.aperture;
+  if (v == null) return '–';
+  if (!held[cam + '/iris'] && (c.p2.f || a?.text)) return c.p2.f || a.text;
+  if (!a?.table?.length || v <= 0) return a ? 'CLOSE' : percent(v);
+  const i = Math.min(15, v >> 6), lo = i ? Math.max(1, a.table[i]) : 2 ** (8174 / 2000), hi = Math.max(1, a.table[i + 1]);
+  const f = lo * (hi / lo) ** ((v - i * 64) / 64);
+  return f >= 16.5 ? 'CLOSE' : (a.taken >= 2 ? 'F' : '≈F') + f.toFixed(1);
+}
+
+/* ---- zoom, focus, presets ---- */
+const ZOOM = [0x555, 0xFFF], FOCUS = [0x555, 0xF93];
+const part = (v, [a, b]) => v == null ? '–' : Math.round(Math.max(0, Math.min(1, (v - a) / (b - a))) * 100) + '%';
+function drawerBuild(p, cam) {
+  const el = p.el, zs = $('.zs', el), fs = $('.fs', el);
+  $('.nums10', el).append(...Array.from({length: 10}, (_, i) => { const b = node('button', {className: 'key g', textContent: i + 1}); b.dataset.dr = 'preset'; b.dataset.n = i + 1; return b; }));
+  slider(zs, cam, 'zoom_to', () => {});
+  slider(fs, cam, 'focus_pos', v => { cams[cam].v.focus_pos = v; $('.fr', el).textContent = part(v, FOCUS); });
+  $$('[data-dr=hold]', el).forEach(b => {
+    const {axis, way} = b.dataset; let t;
+    const go = () => send(cam, axis, 50 + way * [0, 10, 24, 49][cams[cam].lens.speed]);
+    const start = e => { if (t || b.disabled) return; e.preventDefault(); go(); t = setInterval(go, 500); };
+    const stop = () => { if (!t) return; clearInterval(t); t = null; send(cam, axis, 50); };
+    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); start(e); };
+    b.onpointerup = b.onpointercancel = b.onblur = b.onkeyup = stop;
+    b.onkeydown = e => (e.key === ' ' || e.key === 'Enter') && start(e);
+    b.oncontextmenu = e => e.preventDefault();
+  });
+}
+function drawerKey(p, cam, d) {
+  const c = cams[cam], n = +d.n;
+  if (d.dr === 'fold') { p.open = !p.open; p.arm = ''; render(); fit(); return; }
+  if (d.dr === 'af') send(cam, 'af', c.v.af ? 0 : 1);
+  else if (d.dr === 'push') send(cam, 'push_af');
+  else if (d.dr === 'speed') send(cam, 'preset_speed', n);
+  else if (d.dr === 'stop') send(cam, 'lens_stop');
+  else if (d.dr === 'copy') openCopy(cam);
+  else if (d.dr === 'store' || d.dr === 'clear') p.arm = p.arm === d.dr ? '' : d.dr;
+  else if (d.dr === 'preset') {
+    const arm = p.arm; p.arm = '';
+    if (arm === 'store') { if (!c.lens.stored[n - 1] || confirm(`Ghi đè preset ${n} của ${c.name} bằng vị trí zoom và nét hiện tại?`)) send(cam, 'preset_store', n); }
+    else if (arm === 'clear') { if (confirm(`Xóa preset ${n} của ${c.name}?`)) send(cam, 'preset_clear', n); }
+    else send(cam, 'preset_recall', n);
+  }
+  render();
+}
+function drawerShow(p, cam) {
+  const c = cams[cam], el = p.el, L = c.lens, box = $('.drawer', el);
+  box.hidden = !p.open; $('.fold', el).setAttribute('aria-expanded', p.open);
+  if (!p.open || !L) return;
+  const idle = !c.online || !p.active, z = c.online ? c.v.zoom_pos : null, f = c.online ? c.v.focus_pos : null, af = c.online && c.v.af === 1;
+  const noZoom = idle || z == null || lacks(cam, 'zoom_pos') || lacks(cam, 'zoom'), noFocus = idle || f == null || af;
+  $('.zr', el).textContent = part(z, ZOOM); $('.fr', el).textContent = af ? 'AF' : part(f, FOCUS);
+  $('.zs', el).disabled = noZoom; $('.fs', el).disabled = noFocus;
+  if (!held[cam + '/zoom_to'] && z != null) $('.zs', el).value = L.goal || z;
+  if (!held[cam + '/focus_pos'] && f != null) $('.fs', el).value = f;
+  $$('[data-dr]', box).forEach(b => {
+    const {dr, n, axis} = b.dataset, stored = L.stored[n - 1];
+    b.disabled = dr === 'hold' ? (axis === 'zoom' ? noZoom : noFocus) : dr === 'speed' || dr === 'stop' ? !c.online : dr === 'preset' ? idle || !stored && p.arm !== 'store'
+      : dr === 'store' ? idle || z == null : dr === 'copy' ? idle || cams.length < 2 : dr === 'push' ? idle || lacks(cam, 'push_af') : idle;
+    if (dr === 'af') press(b, af);
+    if (dr === 'speed') press(b, L.speed === +n);
+    if (dr === 'preset') press(b, L.at === +n || L.moving === +n);
+    if (dr === 'store' || dr === 'clear') press(b, p.arm === dr);
+  });
+  const hint = p.arm === 'store' ? 'Bấm số để lưu vị trí hiện tại' : p.arm ? 'Bấm số cần xóa' : L.moving ? `Đang chạy tới preset ${L.moving}` : L.at ? `Đang ở preset ${L.at}` : 'PRESET';
+  if ($('.hint', el).textContent !== hint) $('.hint', el).textContent = hint;
+}
+
+/* ---- copying settings to other cameras ---- */
+let copying = {}, groups = null;
+function openCopy(from) {
+  groups ??= new Set(spec.copy_groups.map(g => g.id));
+  copying = {from, to: new Set(cams.map((c, i) => i).filter(i => i !== from && cams[i].online)), id: progress.running ? progress.id : 0, err: ''};
+  $('#copy-title').textContent = 'Sao chép thông số từ ' + cams[from].name;
+  const toggle = (set, key, text) => { const b = node('button', {type: 'button', textContent: text, onclick: () => { set.has(key) ? set.delete(key) : set.add(key); copyShow(); }}); b.key = key; return b; };
+  $('#copy-to').replaceChildren(...cams.map((c, i) => i === from ? '' : toggle(copying.to, i, c.name)));
+  $('#copy-groups').replaceChildren(...spec.copy_groups.map(g => toggle(groups, g.id, g.label)));
+  copyShow(); $('#copy').showModal();
+}
+let progress = {};
+function copyShow() {
+  if (copying.from == null) return;
+  const s = progress, busy = !!s.running, mine = copying.id && copying.id === s.id;
+  $$('#copy-to button').forEach(b => { b.disabled = busy || !cams[b.key]?.online; press(b, copying.to.has(b.key)); });
+  $$('#copy-groups button').forEach(b => { b.disabled = busy; press(b, groups.has(b.key)); });
+  const to = [...copying.to].filter(i => cams[i]?.online), air = to.filter(i => cams[i].v.tally_r).map(i => cams[i].name);
+  $('#copy-go').disabled = busy || !to.length || !groups.size; $('#copy-stop').hidden = !busy;
+  const t = copying.err || (mine && busy ? `Đang sao chép: ${s.done}/${s.total}` : mine ? s.text + (s.failed?.length ? ` Camera từ chối ${s.failed.length} mục: ${s.failed.join('; ')}` : '')
+    : air.length ? `${air.join(', ')} đang lên hình. Hình sẽ thay đổi ngay khi dán.` : 'Không sao chép zoom, nét, ND, tally, scene file và shutter. Mất khoảng nửa phút nếu chọn tất cả.');
+  if ($('#copy-say').textContent !== t) $('#copy-say').textContent = t;
+}
+$('#copy-go').onclick = async () => {
+  copying.err = '';
+  try { progress = await api('/api/copy', {from: copying.from, to: [...copying.to].filter(i => cams[i]?.online), groups: [...groups]}); copying.id = progress.id; } catch (e) { copying.err = e.message; }
+  copyShow();
+};
+$('#copy-stop').onclick = () => api('/api/copy/stop', {}).catch(() => {});
+$('#copy-close').onclick = () => $('#copy').close();
+function cell(p, cam, i) {
+  const box = $('.quad', p.el).children[i], id = shown(p, cam)[i];
+  if (!id) { box.replaceChildren(); return; }
+  const q = byId[id], v = cams[cam].online ? cams[cam].v[id] : null, ok = known(id, v);
+  const b = node('b', {textContent: text(q, v)}), bar = node('i');
+  bar.style.setProperty('--p', ok ? Math.max(0, (v - q.min) / (q.max - q.min) * 100) + '%' : '0%');
+  box.replaceChildren(q.label, b, bar);
+}
+
+function render() {
+  panels.forEach((p, cam) => {
+    const c = cams[cam], el = p.el, v = c.v, on = c.online, p2 = c.p2.link === 'ok';
+    const val = id => on ? v[id] : null, put = (s, t) => { const n = $(s, el); if (n.textContent !== t) n.textContent = t; };
+    put('h2', c.name);
+    $('.rec', el).classList.toggle('on', !!val('rec')); $('.onair', el).classList.toggle('on', !!val('tally_r')); $('.pvw', el).classList.toggle('on', !!val('tally_g'));
+
+    /* Leave out what this camera does not have. */
+    const no = id => lacks(cam, id), ro = id => c.ro.includes(id), hide = (s, on) => $$(s, el).forEach(n => n.hidden = on);
+    $$('button', el).forEach(b => {
+      const d = b.dataset, id = d.flip || d.set || ('abb' in d ? 'abb' : d.do);
+      if (id) b.hidden = no(id) || ro(id);
+      if (d.mode) b.hidden = !!c.p2.no_modes?.includes(d.mode);
+      if (d.page) b.hidden = !menuIds(d.page, cam).length;
+    });
+    hide('.scene', no('scene') || ro('scene')); hide('.nd-box', no('nd')); hide('.nd-row', no('nd'));
+    $('.pair', el).classList.toggle('solo', no('nd')); $('.two', el).classList.toggle('solo', c.ndi);
+    hide('.shutter-box,.shutter-row', c.ndi); hide('[data-view]', no('preview')); hide('.rec', no('rec')); hide('.onair', no('tally_r')); hide('.pvw', no('tally_g'));
+    if (p.menu && p.page * 4 >= menuIds(p.menu, cam).length) p.page = 0;
+    $$('button', el).forEach(b => {
+      const d = b.dataset;
+      if (d.dr || 'full' in d || 'page' in d || 'view' in d || 'active' in d || d.lkKey) return;
+      if (d.turn) { const n = p.menu ? Math.ceil(menuIds(p.menu, cam).length / 4) : 1; b.disabled = p.page + +d.turn < 0 || p.page + +d.turn >= n; return; }
+      b.disabled = !('p2' in d ? p2 : on) || !('free' in d) && (!p.active || !!p.lock[d.lock])
+        || !!d.iris && v.iris_auto !== 0 || 'var' in d && val('wb') !== 3;
+      if ('var' in d) b.title = val('wb') === 3 ? '' : 'Chọn VAR để chỉnh nhiệt màu';
+      if (d.flip) press(b, val(d.flip));
+      if (d.set) press(b, val(d.set) === +d.v);
+      if (d.gain) press(b, on && !v.agc && v.gain === +d.gain);
+      if (d.mode) press(b, p2 && c.p2.mode === d.mode);
+    });
+    $$('[data-lk-key]', el).forEach(b => press(b, p.lock[b.dataset.lkKey]));
+    press($('[data-active]', el), p.active);
+    $$('[data-page]', el).forEach(b => b.dataset.page && press(b, b.dataset.page === p.menu));
+
+    const gain = val('agc') ? 'AGC' : val('gain') == null ? '–' : (v.gain + ' dB').replace('-', '−');
+    const shutter = !p2 || !c.p2.shutter ? '–' : c.p2.shutter, nd = ND[val('nd')] ?? '–';
+    const kelvin = val('kelvin') ? v.kelvin + ' K' : val('kelvin') === 0 ? 'AUTO' : '–';
+    put('.gain', gain); put('.shutter', shutter); put('.nd', nd); put('.kelvin', kelvin);
+    put('[data-o=gain]', gain); put('[data-o=shutter]', shutter); put('[data-o=nd]', nd); put('[data-o=kelvin]', kelvin); put('[data-o=wb]', WB[val('wb')] ?? '–');
+
+    $('.over', el).hidden = !!p.menu; $('.quad', el).classList.toggle('tall', !!p.menu);
+    put('.lt', p.menu ? MENUS[p.menu][0] : 'STATUS');
+    put('.ls', p.menu ? `${p.page + 1}/${Math.ceil(menuIds(p.menu, cam).length / 4)}` : c.host + (on ? (c.left ? ` kiểm tra ${spec.total - c.left}/${spec.total}` : c.ndi ? ' NDI|HX' : '') : c.error ? ' mất kết nối' : ' đang kết nối'));
+    const t = p.trouble || c.lens?.error || c.error || c.p2.error || '';
+    $('.msg', el).hidden = !t; put('.msg', t);
+
+    p.pots.forEach(({k, id, lock}) => {
+      const x = id();
+      const gone = !x || no(x) || ro(x);
+      (k.closest('.pot') || k).style.visibility = gone ? 'hidden' : '';
+      if (gone) { k.changed(); return; }
+      k.setAttribute('aria-disabled', !on || v[x] == null || !p.active || p.lock[lock]);
+      k.turn();
+    });
+    drawerShow(p, cam);
+    const stick = $('.stick', el);
+    stick.disabled = !on || v.iris_auto !== 0 || !p.active || p.lock.iris;
+    if (!held[cam + '/iris']) { if (v.iris != null) stick.value = v.iris; irisRead(cam, val('iris')); }
+  });
+  renderFull();
+  if ($('#copy').open) copyShow();
+}
+
+/* ---- every setting of one camera ---- */
+const EXTRA = {
+  lens: [['Lấy nét nhanh', () => act('push_af', 'One-push AF'), 'push_af'], ['Zoom', () => drive('zoom', 'Wide', 'Tele'), 'zoom'],
+         ['Nét', () => drive('focus', 'Gần', 'Xa'), 'focus'], ['Vị trí nét', () => plain('focus_pos', 0x555, 0xF93), 'focus_pos']],
+  exposure: [['Gain', () => gainRow()], ['Khẩu thật', () => apertureRow()]],
+  wb: [['Nhiệt màu VAR', () => kelvin('kelvin_step', 'kelvin'), 'kelvin'], ['Nhiệt màu AWB', () => kelvin('awb_kelvin_step', 'awb_kelvin'), 'awb_kelvin'],
+       ['Cân bằng tự động', () => act('awb', 'Chạy AWB', 'abb', 'Chạy ABB')]],
+  system: [['Tần số hệ thống', () => freq(), 'freq']],
+  stream: [['Ghi vào thẻ', () => onoff('record', 'Bắt đầu ghi', 'Dừng ghi'), 'record'], ['RTMP', () => onoff('rtmp', 'Bắt đầu', 'Dừng'), 'rtmp'],
+           ['Máy chủ RTMP', () => streamForm('rtmp'), 'rtmp'], ['SRT', () => onoff('srt', 'Bắt đầu', 'Dừng'), 'srt'], ['Điểm đến SRT', () => streamForm('srt'), 'srt']],
+};
+let updates = [];
+const now = id => cams[full.cam]?.online ? cams[full.cam].v[id] : null;
+function node(tag, props = {}, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
+function button(text, onclick) { const b = node('button', {type: 'button', textContent: text, onclick}); updates.push(() => b.disabled = !cams[full.cam].online); return b; }
+
+function act(...pairs) {
+  const out = [];
+  for (let i = 0; i < pairs.length; i += 2) { const id = pairs[i], cam = full.cam; out.push(button(pairs[i + 1], () => id === 'abb' ? abb(cam) : send(cam, id))); }
+  return out;
+}
+function onoff(id, start, stop) {
+  const cam = full.cam;
+  return [button(start, () => send(cam, id, 1)), button(stop, () => confirm(`${stop} trên ${cams[cam].name}?`) && send(cam, id, 0))];
+}
+function drive(id, low, high) {
+  const cam = full.cam;
+  return [[low, 30], [high, 70]].map(([label, speed]) => {
+    const b = button('Giữ: ' + label); let t;
+    const start = e => { if (t || b.disabled) return; e.preventDefault(); send(cam, id, speed); t = setInterval(() => send(cam, id, speed), 500); };
+    const stop = () => { if (!t) return; clearInterval(t); t = null; send(cam, id, 50); };
+    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); start(e); };
+    b.onpointerup = b.onpointercancel = b.onblur = stop;
+    b.onkeydown = e => (e.key === ' ' || e.key === 'Enter') && start(e);
+    b.onkeyup = stop;
+    return b;
+  });
+}
+/* The user taps the F-number that the camera itself is showing; two such points tie the read-out to the camera. */
+function apertureRow() {
+  const cam = full.cam, o = node('output', {title: 'Bấm đúng số khẩu đang hiện trên màn hình camera, ở hai độ mở khác nhau'});
+  updates.push(() => o.textContent = cams[cam].aperture?.text || '–');
+  return [o, ...[28, 32, 34, 40, 45, 48, 56, 68, 80, 96, 110].map(f => button(String(f / 10), () => send(cam, 'f_point', f))), button('Xóa chỉnh', () => send(cam, 'f_reset'))];
+}
+function gainRow() {
+  const cam = full.cam, out = node('output'), agc = button('AGC', () => send(cam, 'agc', now('agc') ? 0 : 1));
+  updates.push(() => { press(agc, now('agc')); out.textContent = now('agc') ? 'AGC' : now('gain') == null ? '–' : now('gain') + ' dB'; });
+  return [button('−', () => send(cam, 'gain_step', -1)), out, button('+', () => send(cam, 'gain_step', 1)), agc];
+}
+function kelvin(step, id) {
+  const cam = full.cam, out = node('output');
+  updates.push(() => out.textContent = now(id) ? now(id) + ' K' : now(id) === 0 ? 'Tự động' : '–');
+  return [...[-10, -1].map(d => button(d === -1 ? '−1' : '−10', () => send(cam, step, d))), out, ...[1, 10].map(d => button('+' + d, () => send(cam, step, d)))];
+}
+function freq() { const o = node('output'); updates.push(() => o.textContent = ['59.94 Hz', '50 Hz'][now('freq')] ?? '–'); return [o]; }
+function plain(id, min, max) {
+  const cam = full.cam, i = node('input', {type: 'range', min, max}), o = node('output'); i.setAttribute('aria-label', 'Vị trí nét');
+  const show = v => o.textContent = v == null ? '–' : Math.round((v - min) / (max - min) * 100) + '%';
+  slider(i, cam, id, show);
+  updates.push(() => { i.disabled = now(id) == null || now('af') === 1; if (!held[cam + '/' + id]) { if (now(id) != null) i.value = now(id); show(now(id)); } });
+  return [i, o];
+}
+function streamForm(kind) {
+  const cam = full.cam, input = (label, props = {}) => node('input', {placeholder: label, ariaLabel: label, autocomplete: 'off', ...props});
+  const f = kind === 'rtmp' ? {url: input('Địa chỉ, ví dụ rtmp://máy-chủ/live'), key: input('Stream key', {type: 'password', autocomplete: 'new-password'})} :
+    {addr: input('Địa chỉ IP'), port: input('Cổng', {type: 'number', min: 1, max: 65535}), streamid: input('Stream ID'),
+     encryption: node('select', {ariaLabel: 'Mã hóa'}, ...[[0, 'Không mã hóa'], [1, 'AES-128'], [3, 'AES-192'], [2, 'AES-256']].map(([v, t]) => new Option(t, v))),
+     passphrase: input('Passphrase', {type: 'password', autocomplete: 'new-password'})};
+  const ok = node('span', {className: 'note'});
+  return [...Object.values(f), button('Gửi vào camera', async () => {
+    const body = {kind}; for (const k in f) body[k] = k === 'port' || k === 'encryption' ? +f[k].value : f[k].value;
+    ok.textContent = '';
+    try { await api(`/api/cam/${cam}/stream`, body); ok.textContent = 'Đã gửi.'; } catch (e) { ok.textContent = e.message; }
+  }), ok];
+}
+function control(p) {
+  const cam = full.cam;
+  if (p.read) { const o = node('output'); updates.push(() => o.textContent = text(p, now(p.id))); return [o]; }
+  if (p.kind !== 'range') {
+    const opts = p.kind === 'toggle' ? [{v: 0, label: 'Tắt'}, {v: 1, label: 'Bật'}] : p.opts;
+    const bs = opts.map(o => button(o.label, () => send(cam, p.id, o.v)));
+    updates.push(() => bs.forEach((b, i) => press(b, now(p.id) === opts[i].v)));
+    return bs;
+  }
+  const i = node('input', {type: 'range', min: p.min, max: p.max, step: p.step}), o = node('output');
+  i.setAttribute('aria-label', p.label);
+  slider(i, cam, p.id, v => o.textContent = format(p, v));
+  const nudge = d => { const v = known(p.id, now(p.id)) ? now(p.id) : p.zero; send(cam, p.id, Math.max(p.min, Math.min(p.max, (p.off && v === 0 ? p.zero : v) + d * p.step))); };
+  const box = node('div', {className: 'slide'}, button('−', () => nudge(-1)), i, button('+', () => nudge(1)), o);
+  if (p.min < p.zero) box.append(button('Về 0', () => send(cam, p.id, p.zero)));
+  if (p.off) box.append(button('Tắt', () => send(cam, p.id, 0)));
+  updates.push(() => {
+    i.disabled = !cams[cam].online || now(p.id) == null || p.id === 'iris' && now('iris_auto') !== 0;
+    if (held[cam + '/' + p.id]) return;
+    if (known(p.id, now(p.id)) && now(p.id) >= p.min) i.value = now(p.id);
+    o.textContent = known(p.id, now(p.id)) ? format(p, now(p.id)) : '–';
+  });
+  return [box];
+}
+const REPORT = {id: 'report', label: 'Kiểm tra tương thích'};
+const NAMES = {gain: 'Gain', kelvin: 'Nhiệt màu', awb_kelvin: 'Nhiệt màu AWB', zoom_pos: 'Vị trí zoom', focus_pos: 'Vị trí nét', rec: 'Trạng thái ghi', freq: 'Tần số hệ thống', preview: 'Hình xem trước',
+  awb: 'Chạy AWB', abb: 'Chạy ABB', push_af: 'One-push AF', zoom: 'Zoom', focus: 'Chỉnh nét', record: 'Ghi hình', rtmp: 'RTMP', srt: 'SRT', agc: 'AGC', gain_step: 'Gain từng nấc', kelvin_step: 'Chỉnh nhiệt màu', awb_kelvin_step: 'Chỉnh nhiệt màu AWB'};
+/* What the camera itself said about every setting. The copied text is meant for sending to whoever supports the app. */
+async function report(cam, page) {
+  const mine = () => full?.cam === cam && full.group === 'report' && page.isConnected;
+  const box = node('div'), nameOf = id => NAMES[id] || (byId[id] ? spec.groups.find(g => g.id === byId[id].group).label + ': ' + byId[id].label : id);
+  let last = '';
+  const again = node('button', {textContent: 'Kiểm tra lại', onclick: () => api(`/api/cam/${cam}/check`, {}).catch(e => { complain(cam, e.message); render(); })});
+  const copy = node('button', {textContent: 'Sao chép báo cáo', hidden: !navigator.clipboard, onclick: async () => { await navigator.clipboard.writeText(last); copy.textContent = 'Đã sao chép'; setTimeout(() => copy.textContent = 'Sao chép báo cáo', 2000); }});
+  page.append(node('p', {className: 'note', textContent: 'Ứng dụng tự hỏi camera từng chức năng khi vừa kết nối. Chức năng camera không có sẽ được bỏ khỏi bàn điều khiển.'}), box, node('div', {className: 'acts'}, again, copy));
+  while (mine()) {
+    try {
+      const r = await api(`/api/cam/${cam}/report`), c = cams[cam], pick = s => r.items.filter(i => i.state === s);
+      const list = (title, items, why) => items.length ? [node('div', {className: 'row'}, node('span', {textContent: `${title} (${items.length})`}), node('div', {}, ...items.map(i => node('p', {textContent: nameOf(i.id) + (why ? ` – ${i.error}` : '')}))))] : [];
+      const head = [`${r.model || 'Chưa nhận dạng'}, firmware ${r.version || 'không rõ'}, ${c.ndi ? 'chế độ NDI|HX' : 'chế độ IP REMOTE'}`,
+        r.left ? `Đang kiểm tra ${r.total - r.left}/${r.total}` : `Đã kiểm tra ${r.total} mục, ${pick('ok').length} mục hoạt động`,
+        'Shutter: ' + (c.ndi ? 'không dùng được khi phát NDI|HX' : {ok: 'đã kết nối', off: 'đang tắt trong Thiết lập', connecting: 'đang kết nối'}[c.p2.link] || c.p2.error)];
+      if (c.p2.no_modes?.length) head.push('Chế độ shutter không có: ' + c.p2.no_modes.join(', '));
+      if (!mine()) return;
+      box.replaceChildren(...head.map(t => node('p', {textContent: t})),
+        ...list('Không có trên camera', pick('no')), ...list('Chỉ đọc được', pick('ro')), ...list('Đang bị camera từ chối', pick('busy'), true));
+      last = [...head, ...['no', 'ro', 'busy'].flatMap(s => pick(s).map(i => `${s} ${i.id}: ${i.error}`))].join('\n');
+    } catch (e) { box.replaceChildren(node('p', {className: 'error', textContent: e.message})); }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
+function openFull(cam, group = 'lens') {
+  full = {cam, group}; updates = [];
+  const g = [...spec.groups, REPORT].find(x => x.id === group), page = $('#full section');
+  $('#full nav').replaceChildren(...[...spec.groups.filter(x => !(cams[cam].ndi && x.id === 'stream')), REPORT].map(x => { const b = node('button', {textContent: x.label, onclick: () => openFull(cam, x.id)}); press(b, x.id === group); return b; }));
+  const row = (label, kids, note, id) => { const r = node('div', {className: 'row'}, node('span', {textContent: label}), node('div', {className: 'c'}, ...kids)); if (note) r.append(node('p', {className: 'note', textContent: note})); if (id) updates.push(() => { r.hidden = lacks(cam, id); if (cams[cam].ro.includes(id)) $$('button,input', r).forEach(x => x.disabled = true); }); return r; };
+  const warn = node('p', {className: 'error'}); warn.setAttribute('role', 'status');
+  updates.push(() => { const t = panels[cam].trouble || cams[cam].error || ''; if (warn.textContent !== t) warn.textContent = t; });
+  page.replaceChildren(warn, ...(g.note ? [node('p', {className: 'note', textContent: g.note})] : []),
+    ...(EXTRA[group] || []).map(([label, make, id]) => row(label, make(), '', id)),
+    ...spec.params.filter(p => p.group === group).map(p => row(p.label, control(p), p.note, p.id)));
+  if (group === 'report') report(cam, page);
+  page.scrollTop = 0;
+  if (!$('#full').open) $('#full').showModal();
+  renderFull();
+}
+function renderFull() {
+  if (!full || !cams[full.cam]) return;
+  $('#full-title').textContent = cams[full.cam].name;
+  updates.forEach(f => f());
+}
+$('#full-close').onclick = () => $('#full').close();
+$('#full').onclose = () => { full = null; updates = []; };
+
+/* ---- setup ---- */
+const form = $('#setup form'), formError = $('.error', form);
+let draft = [];
+function readDraft() {
+  $$('.cam', form).forEach((el, i) => { for (const f of $$('[data-k]', el)) draft[i][f.dataset.k] = f.type === 'checkbox' ? f.checked : f.dataset.k === 'ndi' ? !!f.value : f.type === 'number' ? +f.value : f.value; });
+}
+const blank = i => ({name: 'CAM ' + (i + 1), host: '', http_port: 80, ndi: false, p2: true, p2_port: 49154, username: '', password: ''});
+function drawDraft() {
+  $('#count').textContent = draft.length; $('#less').disabled = draft.length <= 1; $('#more').disabled = draft.length >= spec.max_cams;
+  const field = (c, k, label, props = {}) => { const i = node('input', {autocomplete: 'off', ...props}); i.dataset.k = k; if (props.type === 'checkbox') i.checked = c[k]; else i.value = c[k] ?? '';
+    return props.type === 'checkbox' ? node('label', {className: 'check'}, i, label) : node('label', {}, label, i); };
+  const mode = c => {
+    const s = node('select', {}, new Option('LAN (IP REMOTE)', ''), new Option('NDI|HX', '1')); s.dataset.k = 'ndi'; s.value = c.ndi ? '1' : '';
+    return node('label', {}, 'Chế độ mạng của camera', s);
+  };
+  $('#cams').replaceChildren(...draft.map(c => node('div', {className: 'cam'},
+    node('div', {className: 'main'}, field(c, 'name', 'Tên', {maxLength: 24}), field(c, 'host', 'Địa chỉ IP', {placeholder: '192.168.0.10', inputMode: 'decimal'}), mode(c)),
+    node('details', {}, node('summary', {textContent: 'Cổng và tài khoản riêng'}), node('div', {className: 'more'},
+      field(c, 'p2', 'Điều khiển shutter', {type: 'checkbox'}), field(c, 'p2_port', 'Cổng P2', {type: 'number'}), field(c, 'http_port', 'Cổng HTTP', {type: 'number'}), field(c, 'username', 'Tên riêng', {placeholder: 'Dùng chung'}),
+      field(c, 'password', 'Mật khẩu riêng', {type: 'password', autocomplete: 'new-password', placeholder: c.has_password ? 'Giữ như đã lưu' : ''}))))));
+}
+async function openSetup() {
+  const c = await api('/api/config');
+  draft = c.cams?.length ? c.cams : [blank(0)];
+  form.username.value = c.username; form.password.value = ''; form.password.placeholder = c.has_password ? 'Giữ như đã lưu' : ''; form.lan.checked = c.lan;
+  const t = c.tricaster; form.tri_host.value = t.host; form.tri_user.value = t.username; form.tri_pass.value = ''; form.tri_pass.placeholder = t.has_password ? 'Giữ như đã lưu' : ''; $('#tri').open = !!t.host;
+  $('#sought').replaceChildren(); $('#cancel').hidden = !c.cams?.length && !cams.length; formError.hidden = true;
+  drawDraft(); $('#setup').showModal();
+}
+function formFail(e) { formError.textContent = e.message; formError.hidden = false; formError.scrollIntoView({block: 'nearest'}); }
+$('#more').onclick = () => { readDraft(); draft.push(blank(draft.length)); drawDraft(); };
+$('#less').onclick = () => { readDraft(); draft.pop(); drawDraft(); };
+function place(f) {
+  const same = draft.find(c => c.host.trim() === f.host);
+  if (same) { same.ndi ||= f.ndi; return 0; }
+  let c = draft.find(c => !c.host.trim());
+  if (!c) { if (draft.length >= spec.max_cams) return 0; draft.push(c = blank(draft.length)); }
+  c.host = f.host; c.ndi = f.ndi; return 1;
+}
+$('#seek').onclick = async () => {
+  const b = $('#seek'), out = $('#sought'); b.disabled = true; b.textContent = 'Đang dò...'; out.replaceChildren();
+  try {
+    const found = await api('/api/discover', {}); readDraft();
+    const sure = found.filter(f => f.sure), maybe = found.filter(f => !f.sure), added = sure.reduce((n, f) => n + place(f), 0);
+    drawDraft();
+    out.append(node('p', {className: 'note', textContent: sure.length ? `Tìm thấy ${sure.length} camera: ${sure.map(f => f.host).join(', ')}. ` + (added ? `Đã điền thêm ${added}.` : 'Tất cả đã có trong danh sách.')
+      : maybe.length ? 'Không thấy camera nào chắc chắn.' : 'Không tìm thấy camera. Kiểm tra camera đã bật, đang phát NDI|HX hoặc IP REMOTE là ENABLE(HOLD), và cùng mạng với máy tính.'}));
+    if (maybe.length) out.append(node('p', {className: 'note', textContent: 'Các địa chỉ dưới đây đòi đăng nhập, có thể là camera; bấm để thêm:'}),
+      node('div', {className: 'pick'}, ...maybe.slice(0, 12).map(f => { const m = node('button', {type: 'button', textContent: f.host, onclick: () => { readDraft(); place(f); drawDraft(); m.remove(); }}); return m; })));
+  } catch (e) { formFail(e); }
+  b.disabled = false; b.textContent = 'Tự dò camera';
+};
+$('#cancel').onclick = () => $('#setup').close();
+form.onsubmit = async e => {
+  e.preventDefault(); readDraft();
+  try { await api('/api/config', {username: form.username.value, password: form.password.value, lan: form.lan.checked, cams: draft,
+    tricaster: {host: form.tri_host.value, username: form.tri_user.value || (form.tri_host.value ? 'admin' : ''), password: form.tri_pass.value}}); await restart(); } catch (err) { formFail(err); }
+};
+$('#demo').onclick = () => api('/api/demo', {count: draft.length}).then(restart).catch(formFail);
+$('#end-demo').onclick = () => api('/api/demo/end', {}).then(() => { firstLook = true; return restart(); }).catch(e => banner(e.message));
+$('#open-setup').onclick = () => openSetup().catch(e => banner(e.message));
+$('#quit').onclick = async () => {
+  if (!confirm('Tắt ứng dụng? Các máy khác đang mở trang này cũng mất điều khiển. Thông số trên camera giữ nguyên.')) return;
+  try { await api('/api/quit', {}); } catch {}
+  pollId = NaN;
+  document.body.innerHTML = '<p id="gone">Đã tắt ứng dụng. Bạn có thể đóng tab này.</p>';
+};
+function banner(text) { $('#banner').hidden = !text; $('#banner').textContent = text || ''; }
+async function restart() { scopeReset(); if (full) $('#full').close(); if ($('#copy').open) $('#copy').close(); copying = {}; cams = []; build(0); if ($('#setup').open) $('#setup').close(); pollId++; await look(); }
+
+/* ---- scopes ----
+   All levels are in percent: 0 is black, 100 is reference white. NDI arrives as the real Y, Cb, Cr codes, so
+   levels below 0 and above 100 can be seen; JPEG pictures have already been cut to 0..100. */
+const SC = {on: false, n: 2, tiles: new Set(['pic', 'wave', 'parade', 'vec']), src: ['', ''], cols: [], run: 0, frozen: false, list: null};
+try { const s = JSON.parse(localStorage.scope || '{}'); if (s.tiles) Object.assign(SC, {n: s.n, tiles: new Set(s.tiles), src: s.src}); } catch {}
+const keep = () => { try { localStorage.scope = JSON.stringify({n: SC.n, tiles: [...SC.tiles], src: SC.src}); } catch {} };
+const TILES = {pic: 'Hình', wave: 'Waveform (Y)', parade: 'RGB parade', vec: 'Vectorscope', hist: 'Histogram'};
+const CW = 480, CH = 270, LOW = -8, HIGH = 110, levelY = p => Math.round((HIGH - p) / (HIGH - LOW) * (CH - 1));
+
+/* Bring any picture to arrays of Y, Cb, Cr (chroma as -0.5..0.5) and R, G, B, in percent. */
+function analyse(w, h, planes, rgba, hd) {
+  const n = w * h, f = {w, h, y: new Float32Array(n), cb: new Float32Array(n), cr: new Float32Array(n), r: new Float32Array(n), g: new Float32Array(n), b: new Float32Array(n), wide: !!planes};
+  const kr = hd ? .2126 : .299, kb = hd ? .0722 : .114, kg = 1 - kr - kb;
+  for (let i = 0; i < n; i++) {
+    let y, cb, cr, r, g, b;
+    if (planes) {
+      y = (planes[i] - 16) / 219; cb = (planes[n + i] - 128) / 224; cr = (planes[2 * n + i] - 128) / 224;
+      r = y + 2 * (1 - kr) * cr; b = y + 2 * (1 - kb) * cb; g = (y - kr * r - kb * b) / kg;
+    } else {
+      r = rgba[4 * i] / 255; g = rgba[4 * i + 1] / 255; b = rgba[4 * i + 2] / 255;
+      y = kr * r + kg * g + kb * b; cb = (b - y) / (2 * (1 - kb)); cr = (r - y) / (2 * (1 - kr));
+    }
+    f.y[i] = y * 100; f.cb[i] = cb; f.cr[i] = cr; f.r[i] = r * 100; f.g[i] = g * 100; f.b[i] = b * 100;
+  }
+  return f;
+}
+function numbers(f) {
+  const n = f.w * f.h, mean = a => { let s = 0; for (let i = 0; i < n; i++) s += a[i]; return s / n; };
+  let hot = 0, dark = 0;
+  const top = f.wide ? 100.3 : 99.5, bottom = f.wide ? -.3 : .5;
+  for (let i = 0; i < n; i++) { if (Math.max(f.r[i], f.g[i], f.b[i]) > top) hot++; if (Math.min(f.r[i], f.g[i], f.b[i]) < bottom) dark++; }
+  return {y: mean(f.y), r: mean(f.r), g: mean(f.g), b: mean(f.b), hot: hot / n * 100, dark: dark / n * 100};
+}
+
+/* Traces are counted per pixel first and then lit on a logarithmic curve, so faint detail stays visible. */
+function light(ctx, counts, colour, peak) {
+  const img = ctx.getImageData(0, 0, CW, CH), d = img.data, k = 255 / Math.log(1 + peak);
+  for (let i = 0; i < counts.length; i++) if (counts[i]) {
+    const v = Math.min(255, 50 + Math.log(1 + counts[i]) * k);
+    for (let c = 0; c < 3; c++) d[4 * i + c] = Math.min(255, d[4 * i + c] + v * colour[c]);
+    d[4 * i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function lines(ctx) {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CW, CH); ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
+  for (const p of [0, 25, 50, 75, 100]) {
+    const y = levelY(p) + .5; ctx.strokeStyle = p % 100 ? '#3a3320' : '#8a6a24'; ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(CW, y); ctx.stroke();
+    ctx.fillStyle = '#b89a5a'; ctx.fillText(p, 3, y + 4);
+  }
+}
+function trace(ctx, f, a, x0, width, colour) {
+  const counts = new Uint16Array(CW * CH);
+  for (let y = 0, i = 0; y < f.h; y++) for (let x = 0; x < f.w; x++, i++) {
+    const row = levelY(a[i]); if (row >= 0 && row < CH) counts[row * CW + x0 + Math.floor(x * width / f.w)]++;
+  }
+  light(ctx, counts, colour, f.h / 5);
+}
+const VS = CH / 2 / .62, COLOURS = [['R', 1, 0, 0], ['Mg', 1, 0, 1], ['B', 0, 0, 1], ['Cy', 0, 1, 1], ['G', 0, 1, 0], ['Yl', 1, 1, 0]];
+const DRAW = {
+  pic(ctx, f) { const c = f.canvas; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CW, CH); const s = Math.min(CW / c.width, CH / c.height); ctx.drawImage(c, (CW - c.width * s) / 2, (CH - c.height * s) / 2, c.width * s, c.height * s); },
+  wave(ctx, f) { lines(ctx); trace(ctx, f, f.y, 28, CW - 28, [.75, 1, .8]); },
+  parade(ctx, f) { lines(ctx); const w = Math.floor((CW - 28) / 3); [['r', [1, .25, .2]], ['g', [.2, 1, .3]], ['b', [.3, .5, 1]]].forEach(([k, c], i) => trace(ctx, f, f[k], 28 + i * w, w - 5, c)); },
+  vec(ctx, f) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CW, CH);
+    const cx = CW / 2, cy = CH / 2, kr = .2126, kb = .0722;
+    ctx.strokeStyle = '#57461f'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, .6 * VS, 0, 7); ctx.moveTo(cx - .6 * VS, cy); ctx.lineTo(cx + .6 * VS, cy); ctx.moveTo(cx, cy - .6 * VS); ctx.lineTo(cx, cy + .6 * VS); ctx.stroke();
+    ctx.strokeStyle = '#c98a5a'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - .545 * .6 * VS, cy - .839 * .6 * VS); ctx.stroke();
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#c98a5a'; ctx.fillText('Da', cx - .545 * .6 * VS - 18, cy - .839 * .6 * VS + 4);
+    for (const [name, r, g, b] of COLOURS) {
+      const y = .75 * (kr * r + (1 - kr - kb) * g + kb * b), x = cx + (.75 * b - y) / (2 * (1 - kb)) * VS, v = cy - (.75 * r - y) / (2 * (1 - kr)) * VS;
+      ctx.strokeStyle = ctx.fillStyle = `rgb(${90 + 150 * r},${90 + 150 * g},${90 + 150 * b})`; ctx.strokeRect(x - 5.5, v - 5.5, 11, 11); ctx.fillText(name, x + 9, v + 4);
+    }
+    const counts = new Uint16Array(CW * CH);
+    for (let i = 0; i < f.cb.length; i++) { const x = Math.round(cx + f.cb[i] * VS), y = Math.round(cy - f.cr[i] * VS); if (x >= 0 && x < CW - 1 && y >= 0 && y < CH - 1) for (const o of [0, 1, CW, CW + 1]) counts[y * CW + x + o]++; }
+    light(ctx, counts, [.8, 1, .85], f.cb.length / 400);
+  },
+  hist(ctx, f) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CW, CH);
+    const X = p => (p - LOW) / (HIGH - LOW) * CW; ctx.font = '11px sans-serif';
+    for (const p of [0, 25, 50, 75, 100]) { ctx.strokeStyle = p % 100 ? '#3a3320' : '#8a6a24'; ctx.beginPath(); ctx.moveTo(X(p) + .5, 0); ctx.lineTo(X(p) + .5, CH - 14); ctx.stroke(); ctx.fillStyle = '#b89a5a'; ctx.fillText(p, X(p) - 6, CH - 3); }
+    const bins = {}; let top = 1;
+    for (const k of ['r', 'g', 'b', 'y']) { const b = bins[k] = new Uint32Array(160); for (const v of f[k]) { const i = Math.floor((v - LOW) / (HIGH - LOW) * 160); if (i >= 0 && i < 160) b[i]++; } for (const v of b) top = Math.max(top, Math.sqrt(v)); }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [k, c] of [['r', '#c0392b'], ['g', '#1f9d4d'], ['b', '#2c63c8']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, CH - 14); bins[k].forEach((v, i) => ctx.lineTo((i + .5) * CW / 160, CH - 14 - Math.sqrt(v) / top * (CH - 24))); ctx.lineTo(CW, CH - 14); ctx.fill(); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#fff'; ctx.beginPath(); bins.y.forEach((v, i) => ctx.lineTo((i + .5) * CW / 160, CH - 14 - Math.sqrt(v) / top * (CH - 24))); ctx.stroke();
+  },
+};
+
+const signedPct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+function paint(col) {
+  const f = col.frame; if (!f) return;
+  for (const [id, ctx] of Object.entries(col.ctx)) DRAW[id](ctx, f);
+  const s = col.stats = numbers(f);
+  col.nums.replaceChildren(...[['Y', s.y], ['R', s.r], ['G', s.g], ['B', s.b], ['Cháy', s.hot], ['Bệt', s.dark]].map(([k, v]) => node('span', {}, node('b', {textContent: v.toFixed(1) + '%'}), k)));
+  const [a, b] = SC.cols.map(c => c.stats), d = $('#delta');
+  d.hidden = !(SC.n === 2 && a && b);
+  if (!d.hidden) d.replaceChildren('Nguồn phải so với nguồn trái: ', ...['y', 'r', 'g', 'b'].flatMap(k => [k.toUpperCase() + ' ', node('b', {textContent: signedPct(b[k] - a[k])}), '   ']));
+}
+
+async function decode(r) {
+  const size = r.headers.get('X-Size'), canvas = document.createElement('canvas');
+  if (size) {
+    const [w, h, srcH] = size.split(',').map(Number), f = analyse(w, h, new Uint8Array(await r.arrayBuffer()), null, srcH >= 720);
+    canvas.width = w; canvas.height = h;
+    const img = new ImageData(w, h); for (let i = 0; i < w * h; i++) { img.data[4 * i] = f.r[i] * 2.55; img.data[4 * i + 1] = f.g[i] * 2.55; img.data[4 * i + 2] = f.b[i] * 2.55; img.data[4 * i + 3] = 255; }
+    canvas.getContext('2d').putImageData(img, 0, 0); f.canvas = canvas; return f;
+  }
+  const bmp = await createImageBitmap(await r.blob()), s = Math.min(1, 480 / bmp.width, 270 / bmp.height);
+  canvas.width = Math.max(1, bmp.width * s); canvas.height = Math.max(1, bmp.height * s);
+  const c = canvas.getContext('2d', {willReadFrequently: true}); c.imageSmoothingEnabled = false; c.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const f = analyse(canvas.width, canvas.height, null, c.getImageData(0, 0, canvas.width, canvas.height).data, true);
+  f.canvas = canvas; f.info = `${bmp.width}×${bmp.height}`; bmp.close(); return f;
+}
+/* One loop per column. It ends by itself when the view is rebuilt (SC.run changes). */
+async function feedColumn(col, i, run) {
+  let seq = 0;
+  const say = (t, bad) => { col.say.textContent = t; col.say.className = 'say' + (bad ? ' bad' : ''); };
+  while (SC.run === run) {
+    const src = SC.src[i], [kind, name] = [src.split(':')[0], src.slice(src.indexOf(':') + 1)];
+    if (col.last !== src) { col.last = src; seq = 0; col.frame = col.stats = null; col.nums.replaceChildren(); $('#delta').hidden = true; Object.values(col.ctx).forEach(c => c.clearRect(0, 0, CW, CH)); say(src ? 'Đang chờ hình.' : 'Chọn nguồn hình ở trên.'); }
+    if (!src || document.hidden || SC.frozen) { await new Promise(r => setTimeout(r, 250)); continue; }
+    let wait = 0;
+    try {
+      const r = await fetch(kind === 'cam' ? `/api/cam/${name}/preview?${Date.now()}` : `/api/scope/frame?src=${encodeURIComponent(src)}&after=${seq}`);
+      if (SC.run !== run) return;
+      if (r.status === 200) {
+        seq = +r.headers.get('X-Seq') || 0;
+        const f = await decode(r);
+        if (SC.run !== run) return;
+        if (SC.src[i] !== src || SC.frozen) continue;
+        col.frame = f; paint(col);
+        say(kind === 'cam' ? `${f.info}, ảnh xem trước của camera. Chỉ dùng để so tương đối.` : kind === 'tri' ? `${f.info}, ảnh JPEG từ TriCaster. Chỉ dùng để so tương đối.` : decodeURIComponent(r.headers.get('X-Info')) + ', mức tín hiệu gốc 8 bit.');
+        wait = kind === 'cam' ? 1000 : 0;
+      } else if (r.status !== 204) { say((await r.json()).error, true); wait = 2000; }
+    } catch { say('Mất kết nối tới ứng dụng.', true); wait = 2000; }
+    if (wait) await new Promise(r => setTimeout(r, wait));
+  }
+}
+function options(sel, i) {
+  const group = (label, items) => items.length ? [Object.assign(node('optgroup', {}, ...items.map(([v, t]) => new Option(t, v))), {label})] : [];
+  const numbered = (id, label, n) => Array.from({length: n}, (_, k) => [`tri:${id}${k + 1}`, `${label} ${k + 1}`]);
+  const l = SC.list || {ndi: {names: []}}, cur = SC.src[i], ndi = l.ndi.names.map(n => ['ndi:' + n, n]);
+  if (cur.startsWith('ndi:') && !ndi.some(([v]) => v === cur)) ndi.push([cur, cur.slice(4) + ' (chưa thấy)']);
+  const want = JSON.stringify([cams.map(c => c.name), l, cur]);
+  if (sel.dataset.have === want || document.activeElement === sel) return;
+  sel.dataset.have = want;
+  sel.replaceChildren(new Option('Chọn nguồn', ''), ...group('Ảnh xem trước của camera', cams.map((c, k) => ['cam:' + k, c.name]).filter((_, k) => !lacks(k, 'preview'))), ...group('NDI', ndi),
+    ...group('TriCaster', l.tricaster ? [['tri:preview', 'Preview'], ...numbered('output', 'Output', 8), ...numbered('input', 'Input', 32), ...numbered('ddr', 'DDR', 4), ...numbered('bfr', 'Buffer', 15)] : []));
+  sel.value = cur; if (sel.value !== cur) { SC.src[i] = ''; sel.value = ''; }
+}
+async function scopeList(retry) {
+  try { SC.list = await api('/api/scope/sources' + (retry ? '?retry=1' : '')); } catch { return; }
+  const n = SC.list.ndi, note = $('#ndi-note'), link = node('a', {href: 'https://ndi.video', target: '_blank', rel: 'noreferrer', textContent: 'NDI®'});
+  note.replaceChildren(...(n.error ? [n.error + ' '] : !n.names.length ? ['Chưa thấy nguồn NDI nào trong mạng. '] : []), ...(SC.list.tricaster ? [] : ['Muốn lấy hình từ TriCaster, nhập địa chỉ của nó trong Thiết lập camera. ']), link, ' is a registered trademark of Vizrt NDI AB.');
+  SC.cols.forEach((c, i) => options(c.sel, i));
+}
+function scopeBuild() {
+  const run = ++SC.run, box = $('#scopes .cols2');
+  $('#scopes').hidden = !SC.on; $('#stage').classList.toggle('scoping', SC.on); press($('#scope-open'), SC.on);
+  SC.cols = []; box.replaceChildren(); $('#delta').hidden = true;
+  if (!SC.on) return;
+  $$('#scopes [data-n]').forEach(b => press(b, +b.dataset.n === SC.n)); $$('#scopes [data-tile]').forEach(b => press(b, SC.tiles.has(b.dataset.tile)));
+  SC.frozen = false; press($('#freeze'), false); box.classList.toggle('two', SC.n === 2);
+  if (!SC.src[0] && cams.length) SC.src[0] = 'cam:0';
+  if (!SC.src[1] && cams.length > 1) SC.src[1] = 'cam:1';
+  for (let i = 0; i < SC.n; i++) {
+    const col = {ctx: {}, sel: node('select', {ariaLabel: SC.n === 2 ? ['Nguồn trái', 'Nguồn phải'][i] : 'Nguồn'}), say: node('p', {className: 'say'}), nums: node('div', {className: 'nums'})};
+    const tiles = Object.keys(TILES).filter(t => SC.tiles.has(t)).map(t => { const c = node('canvas', {width: CW, height: CH}); col.ctx[t] = c.getContext('2d', {willReadFrequently: t !== 'pic'}); return node('div', {className: 'tile'}, c, node('span', {textContent: TILES[t]})); });
+    col.sel.onchange = () => { SC.src[i] = col.sel.value; keep(); col.sel.blur(); };
+    box.append(node('div', {className: 'sc'}, col.sel, node('div', {className: 'tiles'}, ...tiles), col.nums, col.say));
+    SC.cols.push(col); options(col.sel, i); feedColumn(col, i, run);
+  }
+  (async () => { while (SC.run === run) { if (!document.hidden) await scopeList(); await new Promise(r => setTimeout(r, SC.list?.ndi.names.length ? 4000 : 1500)); } })();
+}
+function scopeReset() { SC.list = null; SC.src = SC.src.map(s => s.startsWith('cam:') ? '' : s); if (SC.on) { SC.on = false; scopeBuild(); SC.again = true; } }
+$('#scope-open').onclick = () => { SC.on = !SC.on; scopeBuild(); fit(); };
+$('#rescan').onclick = () => scopeList(true);
+$('#freeze').onclick = () => { SC.frozen = !SC.frozen; press($('#freeze'), SC.frozen); };
+$('#scopes .bar').addEventListener('click', e => {
+  const d = e.target.dataset;
+  if (d.n) SC.n = +d.n; else if (d.tile) SC.tiles.has(d.tile) ? SC.tiles.delete(d.tile) : SC.tiles.add(d.tile); else return;
+  keep(); scopeBuild();
+});
+
+/* ---- state ---- */
+const READ_ONLY = {lens: ['focus_pos', 'zoom_pos'], wb: ['awb_kelvin'], system: ['freq']};
+function watched() {
+  return panels.map((p, cam) => {
+    const ids = p.menu && !p.viewing ? [...shown(p, cam)] : [];
+    if (p.open) ids.push('zoom_pos', 'focus_pos', 'af');
+    if (full?.cam === cam) ids.push(...(READ_ONLY[full.group] || []), ...spec.params.filter(x => x.group === full.group).map(x => x.id));
+    return ids.length ? `w=${cam}:${ids.join()}` : '';
+  }).filter(Boolean).join('&');
+}
+async function look() {
+  const id = ++pollId;
+  try {
+    const s = await api('/api/state?' + watched());
+    if (id !== pollId) return;
+    banner('');
+    isLocal = s.local; progress = s.copy || {};
+    $$('[data-local]').forEach(b => b.hidden = !isLocal);
+    $('#big').hidden = !s.cams.length || innerWidth <= 700;
+    $('#scope-open').hidden = !s.cams.length;
+    $('#end-demo').hidden = !s.demo || !isLocal;
+    $('#lan').hidden = !s.lan.length || !isLocal; $('#lan').textContent = 'Từ máy khác: ' + s.lan.join(' hoặc ');
+    s.cams.forEach((c, i) => { for (const id in c.v) if (held[i + '/' + id] && cams[i]) c.v[id] = cams[i].v[id]; });
+    cams = s.cams;
+    if (cams.length !== panels.length) { if (full) $('#full').close(); build(cams.length); render(); fit(); if (SC.again && cams.length) { SC.again = false; SC.on = true; scopeBuild(); } }
+    if (!cams.length && firstLook && isLocal && !$('#setup').open) openSetup();
+    if (!cams.length && !isLocal) banner('Chưa có camera. Thiết lập trên máy đang chạy ứng dụng.');
+    firstLook = false;
+  } catch (e) {
+    if (id !== pollId) return;
+    banner(e.message);
+    cams.forEach(c => { c.online = false; c.p2 = {link: 'error'}; });
+  }
+  render();
+}
+async function loop() { await look(); if (pollId === pollId) setTimeout(loop, document.hidden ? 3000 : 400); }
+(async () => {
+  try { spec = await api('/api/spec'); } catch (e) { banner(e.message); return; }
+  spec.params.forEach(p => byId[p.id] = p);
+  loop();
+})();
+</script>
+</body>
+</html>
