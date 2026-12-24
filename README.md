@@ -10,7 +10,23 @@ Bàn điều khiển (ROP) cho nhiều camera Panasonic AG-CX350, chạy trên W
 
 ## Tải về
 
-Vào mục **Releases**. Bản mới nhất là 2.1. Hướng dẫn nằm trong tệp `HUONG-DAN.txt` của mỗi gói.
+**Bản mới nhất:** [CX350 RCP 2.1 cho Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-2.1-Windows.zip)
+
+**Mở ROP từ máy khác:** [CX350 Remote 1.1 cho Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-Remote-1.1-Windows.zip)
+
+| Phiên bản | Thay đổi chính | Tải |
+|---|---|---|
+| 2.1 | AUTO, AUTO MATCH, UNDO | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-2.1-Windows.zip) |
+| 2.0 | Viết lại bằng Rust, dynamic preset, scope cho từng camera | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-2.0-Windows.zip) |
+| 1.7 | Sao chép thông số, preset zoom và nét, số khẩu, tự dò camera | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.7-Windows.zip), [Mac](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.7-Mac.zip) |
+| 1.6.3 | Scope không che ROP | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6.3-Windows.zip), [Mac](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6.3-Mac.zip) |
+| 1.6.2 | Sửa cửa sổ trắng trên TriCaster | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6.2-Windows.zip), [Mac](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6.2-Mac.zip) |
+| 1.6.1 | Sửa đọc nhiệt màu | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6.1-Windows.zip), [Mac](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6.1-Mac.zip) |
+| 1.6 | Cửa sổ riêng, không cần trình duyệt | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6-Windows.zip), [Mac](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.6-Mac.zip) |
+| 1.5 |  | [Windows](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.5-Windows.zip), [Mac](https://github.com/SonminhVN/Panasonic-CX350-Remote-control/raw/main/releases/CX350-RCP-1.5-Mac.zip) |
+
+Hướng dẫn nằm trong tệp `HUONG-DAN.txt` của mỗi gói. Mã kiểm tra: `releases/SHA256SUMS.txt`. Ứng dụng chưa có chữ ký số nên
+Windows có thể cảnh báo: bấm "More info" rồi "Run anyway".
 
 ## Mã nguồn
 
