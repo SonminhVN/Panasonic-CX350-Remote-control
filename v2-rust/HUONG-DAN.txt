@@ -1,0 +1,125 @@
+CX350 RCP 2.1 - bàn điều khiển nhiều camera Panasonic AG-CX350
+
+Trạng thái: phần chỉnh màu, gain, white balance đã chạy với CX350 thật. Zoom, preset, dynamic preset và sao chép
+thông số mới kiểm thử với camera giả lập. Hãy thử lúc không lên hình trước khi dùng cho chương trình.
+
+MỞ ỨNG DỤNG
+Giải nén, rồi bấm đúp "CX350 RCP 2". Trên Windows, ứng dụng mở trong cửa sổ của chính nó, không cần trình duyệt
+hay phần mềm nào khác. Bản này dùng chung thiết lập và preset với bản 1.x, và tự tắt bản 1.x nếu đang chạy.
+Bấm đúp lần nữa khi ứng dụng đang chạy sẽ đưa cửa sổ đang mở lên trước. Mở bản mới thì bản cũ đang chạy tự tắt.
+Đóng cửa sổ hoặc bấm "Tắt ứng dụng" là tắt hẳn, kể cả với các máy khác đang mở trang.
+Muốn dùng giao diện web trên chính máy này: bấm đúp "Mo bang trinh duyet.bat"
+
+Lần đầu, máy có thể cảnh báo vì ứng dụng chưa có chữ ký số:
+- Windows: bấm "More info" rồi "Run anyway".
+
+NẾU CÓ LỖI
+Tệp ghi lỗi nằm trong thư mục %AppData%\CX350-RCP: nhat-ky.txt
+
+CHUẨN BỊ TRÊN MỖI CAMERA
+1. Firmware từ 6.00 (xem hình và trạng thái REC cần 7.00).
+2. NETWORK > IP REMOTE: chọn ENABLE(HOLD).
+3. USER ACCOUNT: tạo tài khoản, mật khẩu 8-15 ký tự. Nên đặt giống nhau trên mọi camera.
+4. Mỗi camera một địa chỉ IP khác nhau, cùng mạng với máy tính.
+5. Gạt công tắc Auto/Manual trên thân máy sang Auto.
+
+THIẾT LẬP
+Chọn số camera (tối đa 12), nhập tài khoản chung và IP từng camera, bấm "Lưu và mở RCP".
+Bấm "Tự dò camera" để tìm và điền IP. Ứng dụng tìm trong các nguồn NDI và các mạng mà máy tính đang nối trực tiếp
+(cùng dải địa chỉ), không tìm được camera nằm sau router. Tên và mật khẩu vẫn phải tự nhập.
+Lần sau ứng dụng tự nhớ. Cổng P2 phải trùng số cổng trong menu NETWORK của camera (mặc định 49154).
+
+BÀN ĐIỀU KHIỂN
+Mỗi camera là một thanh dọc. Chữ tự co cho vừa màn hình; bấm "Phóng to" nếu muốn to hơn và cuộn trang.
+- Ô ND chỉ báo bộ lọc đang dùng. Đổi ND bằng công tắc trên thân máy.
+- Núm xoay: giữ và kéo lên/xuống. Giữ Shift để chỉnh mịn. Bấm đúp để về 0 (với thông số có mức 0 ở giữa).
+  Bấm vào núm rồi thì dùng được phím mũi tên và con lăn chuột.
+- Màn hình: bấm LENS, MATRIX, COLOR, DETAIL, GAMMA, KNEE hoặc W.BAL để gọi nhóm thông số. Bốn núm bên dưới
+  chỉnh bốn mục đang hiện. PAGE để lật trang, EXIT để về màn hình chính, PREVIEW để xem hình.
+- WHITE chạy AWB, BLACK chạy ABB (iris đóng lại trong lúc chạy).
+- LOCK khóa iris, master pedestal hoặc phần màu. Tắt PANEL ACTIVE để khóa cả panel (tally vẫn dùng được).
+  Các khóa này chỉ có tác dụng trên trang đang mở, không khóa camera.
+- SET UP mở danh sách đầy đủ, gồm cả zoom, lấy nét, ghi hình và stream.
+
+AUTO VÀ AUTO MATCH
+- AUTO: căn sáng bằng iris rồi gain. Nếu thấy khuôn mặt thì đưa màu da về đúng vạch màu da trên vectorscope và độ
+  sáng da vào khoảng 48-62%. Không thấy ai thì cân đen, rồi cân trắng theo vùng trắng hoặc xám trong hình.
+- AUTO MATCH: chọn một camera làm mẫu, camera này được chỉnh cho giống. Cho hai camera quay cùng cảnh hoặc cùng người,
+  dưới cùng ánh sáng, thì mới khớp đúng.
+- Mất khoảng 15-40 giây. STOP để dừng, UNDO để trả về như trước khi chạy. Chỉnh tay trong lúc chạy cũng dừng lại.
+- Tự tắt auto iris và AGC. Nếu WB đang là ATW thì chuyển sang VAR.
+- Hình lấy thẳng từ NDI nếu máy có NDI Tools, không thì dùng ảnh xem trước của camera (chậm và kém chính xác hơn).
+- Khuôn mặt cần nhìn tương đối thẳng và cao hơn khoảng 1/10 khung hình. Nhận diện chạy ngay trong máy, không gửi đi đâu.
+- Đèn sân khấu nhiều màu làm sai kết quả: hãy chạy dưới ánh sáng chính, trước giờ lên hình.
+- Nhận diện khuôn mặt: SeetaFace / rustface, giấy phép BSD 2-Clause, bản quyền VIPL group, ICT, CAS.
+
+ZOOM, FOCUS, PRESET, COPY, DYNAMIC
+Bấm thanh có mũi tên ở cuối ROP để mở.
+- ZOOM: kéo thanh trượt tới phần trăm cần đến, hoặc giữ W / T. Vạch cam là vị trí ống kính đang chạy tới.
+  CX350 chỉ nhận tốc độ zoom, không nhận vị trí, nên ứng dụng tự lái và dừng gần đúng (sai số thường dưới 0,5%).
+- FOCUS: kéo thanh trượt hoặc giữ N / F. Phải tắt AF.
+- SLOW, MED, FAST: tốc độ zoom khi giữ nút, khi kéo và khi gọi preset.
+- PRESET: bấm STORE rồi bấm số để lưu zoom và nét. Bấm số để gọi. CLEAR rồi bấm số để xóa. STOP để dừng ngay.
+  Mỗi camera 10 preset, lưu theo địa chỉ IP trong tệp preset-ong-kinh.json. Đổi IP thì phải lưu lại.
+- COPY: sao chép thông số của ROP này sang các camera được chọn. Không sao chép zoom, nét, ND, tally, scene, shutter.
+
+DYNAMIC PRESET
+Lưu cả một hành động của camera, ví dụ: zoom vào trong 5 giây, giữ 3 giây, zoom ra trong 5 giây, vừa đi vừa đổi nét,
+iris và gain. Mỗi camera có 10 dynamic preset (D1 đến D10), mỗi cái tối đa 200 điểm và 10 phút.
+Tạo: bấm EDIT rồi bấm số D cần tạo.
+- Đưa camera tới chỗ bắt đầu, bấm "Thêm điểm từ camera". Đưa tới chỗ kế tiếp, bấm lần nữa.
+- Chỉnh thời gian ở ô "Đi từ điểm trước trong (giây)"; các điểm phía sau tự dời theo. Kéo số trên đường thời gian thì
+  chỉ dời riêng điểm đó. Kéo chấm tròn lên xuống để đổi giá trị.
+- "Thêm giữ yên 2 giây" cho camera đứng yên sau điểm đang chọn. Đổi 2 giây thành số khác ở ô thời gian.
+- Ô chọn trước mỗi kênh: bỏ chọn thì kênh đó giữ nguyên như điểm trước.
+- "Êm": vào và ra nhẹ nhàng, đi qua điểm giữa không khựng. "Đều": tốc độ không đổi.
+- Nếu điểm 1 bắt đầu sau 0 giây, camera đi từ chỗ đang đứng tới điểm 1 trong thời gian đó. Nếu điểm 1 ở 0 giây,
+  bấm chạy thì camera về điểm 1 trước rồi mới bắt đầu tính giờ. Nên bấm "VỀ ĐIỂM ĐẦU" trước khi lên hình.
+Chạy: bấm D1...D10 trên ROP hoặc trên trang web. STOP để dừng. Chạm vào zoom, nét, iris, gain, pedestal hoặc
+R/B gain của camera đó khi đang chạy cũng dừng lại, vì bạn đang giành quyền điều khiển.
+Giới hạn của camera:
+- CX350 chỉ nhận khoảng 6 lệnh mỗi giây cho tất cả các kênh. Iris, gain và nét vì vậy đổi theo nấc nhỏ, không mịn
+  tuyệt đối. Đổi càng ít kênh cùng lúc thì càng mịn.
+- Zoom chỉ có 49 mức tốc độ. Zoom quá chậm sẽ thành nhích từng chút. Zoom quá nhanh thì ống kính không theo kịp,
+  ứng dụng sẽ báo.
+- Lần chạy đầu ứng dụng học tốc độ của ống kính, từ lần thứ hai mới chính xác. Hãy chạy thử 1-2 lần trước.
+- Tự tắt AF, auto iris và AGC nếu dynamic preset có dùng nét, iris hoặc gain.
+Lưu trong tệp dynamic-preset.json, theo địa chỉ IP của camera. Trang web chỉ chạy được, chưa soạn được.
+
+SỐ KHẨU
+Có dấu ≈ là số tính từ độ mở iris, có thể lệch. Để khớp với máy: SET UP > phần iris và gain > Khẩu thật, bấm số khẩu
+đang hiện trên màn hình camera; làm ở hai độ mở khác nhau.
+
+SCOPE
+Bấm "Scope" ở góc trên. Mặc định mỗi camera một ô. Bấm − / + để bớt, thêm ô (tối đa 12),
+"Đủ các cam" để về lại mỗi camera một ô. Bấm đúp vào một công cụ (hình, waveform, parade...) để xem riêng nó trong cả
+khung của camera đó, bấm đúp lần nữa để về đủ. Dưới mỗi ô có số đo và mức lệch so với ô 1, tiện để khớp màu.
+Trang web trên máy khác cũng có scope cạnh ROP như vậy; bấm "Scope" để tắt cho nhẹ. Càng nhiều ô NDI thì máy chạy
+ứng dụng càng nặng: nên dùng ảnh xem trước của camera hoặc TriCaster nếu máy yếu.
+Kéo thanh dọc giữa ROP và scope để chia lại chỗ, bấm đúp vào thanh để về tự động. Nhiều camera quá thì kéo
+thanh ngang dưới cùng để xem các ROP còn lại.
+Có hình, waveform, RGB parade, vectorscope (có vạch màu da) và histogram.
+Nguồn hình:
+- NDI: lấy thẳng luồng gốc, chính xác nhất. Máy tính cần có NDI Tools (miễn phí, ndi.video/tools).
+- TriCaster: nhập địa chỉ trong Thiết lập camera > TriCaster. Lấy được Preview, Output, Input, DDR, Buffer.
+  Ảnh đã nén JPEG nên chỉ dùng để so tương đối. Các output của TriCaster cũng thường hiện trong danh sách NDI.
+- Ảnh xem trước của camera: 416x240, mỗi giây một ảnh, chỉ để so tương đối.
+Mỗi nguồn NDI đang xem dùng thêm một luồng mạng từ thiết bị phát. Đóng Scope là ngắt sau vài giây.
+Scope đọc 8 bit theo Rec.709, không thay được máy đo chuẩn và không dành cho HLG hoặc V-Log.
+NDI(R) is a registered trademark of Vizrt NDI AB.
+
+KIỂM TRA TƯƠNG THÍCH
+Khi vừa kết nối, ứng dụng hỏi camera từng chức năng (khoảng nửa phút) và bỏ khỏi panel những gì camera không có.
+Xem kết quả: SET UP > Kiểm tra tương thích. Bấm "Sao chép báo cáo" để gửi cho người hỗ trợ.
+
+CAMERA ĐANG PHÁT NDI|HX
+Trong Thiết lập camera, chọn chế độ mạng là NDI|HX. Vẫn chỉnh được iris, gain, white balance và phần màu.
+Không chỉnh được shutter, không ghi hình trên máy và không stream RTMP/SRT. Phải dùng dây mạng.
+
+LƯU Ý
+- Shutter dùng giao thức P2. Các lệnh này mới được người khác thử trên HC-X2, chưa phải CX350.
+  Nếu gain, iris hoặc WB chập chờn, bỏ chọn "Điều khiển shutter" cho camera đó (trong phần Cổng và tài khoản riêng) rồi thử lại.
+- Mật khẩu camera lưu dạng chữ thường trong thư mục thiết lập của người dùng máy tính.
+- Khi bật cho máy khác trong mạng mở trang, ai trong mạng cũng điều khiển được camera.
+
+Phông chữ Be Vietnam Pro, giấy phép SIL Open Font License 1.1 (openfontlicense.org).
